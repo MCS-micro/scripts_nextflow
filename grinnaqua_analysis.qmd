@@ -1,0 +1,1774 @@
+---
+title: "Aquavip_analysis"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+# 1. Settings
+
+```{r}
+getwd()
+#Load and save
+save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/grinnaqua.RData")
+load(file = "grinnaqua.RData")
+```
+
+```{r}
+####### PACKAGES ########################### 
+
+library(dplyr); library(tidyverse); library(vegan); library(pheatmap)
+library(ggrepel); library(readr); library(readxl); library(phyloseq)
+#install.packages("taxonomizr")
+library(taxonomizr); library(RColorBrewer); library(ggplot2); library(viridis); library(khroma)
+library(pairwiseAdonis); library(microbiome); library(DESeq2); library(scales); library (ggpubr)
+library(gridExtra)
+library(grid)
+
+#########################################################
+```
+
+```{r}
+
+#about project:
+#infection & diet
+#met = metionina aminoacid & infected = VHSV virus
+#files
+kraken2_db <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/kraken2_db2.tsv")
+colnames(kraken2_db)
+#replace column names with 
+colnames(kraken2_db) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db))
+#check the result: B22, B7,...
+colnames(kraken2_db)
+metadata <- read_excel("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/metadata_grinnaqua.xlsx")
+colnames(metadata)
+
+
+nodes_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/nodes.dmp"
+names_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/names.dmp"
+taxa_db_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/accessionTaxa.sql"
+
+if (!file.exists(taxa_db_path)) {
+  dir.create(dirname(taxa_db_path), showWarnings = FALSE, recursive = TRUE)
+  read.nodes.sql(nodes_path, taxa_db_path)
+  read.names.sql(names_path, taxa_db_path)
+}
+
+sample_cols <- setdiff(colnames(kraken2_db), c("taxonomy_id", "name", "rank"))
+otu_mat <- kraken2_db %>%
+  select(taxonomy_id, all_of(sample_cols)) %>%
+  column_to_rownames("taxonomy_id") %>%
+  as.matrix()
+
+sample_df <- metadata %>%
+  column_to_rownames("sample_name")  # <- rename to your actual ID column
+```
+
+```{r}
+########### Check up ##############
+
+setdiff(sample_cols, rownames(sample_df))
+sample_cols; rownames(sample_df) 
+
+missing_from_kraken <- setdiff(rownames(sample_df), sample_cols)
+missing_from_meta   <- setdiff(sample_cols, rownames(sample_df))
+
+if (length(missing_from_kraken) > 0) {
+  cat("Samples in metadata but NOT in kraken2_db (will be dropped):\n") 
+  print(missing_from_kraken) #none
+}
+if (length(missing_from_meta) > 0) {
+  cat("Samples in kraken2_db but NOT in metadata (will be dropped):\n") #none
+  print(missing_from_meta)
+}
+sample_df  <- sample_df[rownames(sample_df) %in% sample_cols, , drop = FALSE]
+sample_cols <- sample_cols[sample_cols %in% rownames(sample_df)]
+
+###### taxonomy and abundance table ############
+
+taxids <- kraken2_db$taxonomy_id
+lineage <- getTaxonomy(taxids, taxa_db_path)
+tax_mat <- as.matrix(lineage)
+rownames(tax_mat) <- as.character(taxids)
+colnames(tax_mat) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+ps <- phyloseq(
+  otu_table(otu_mat, taxa_are_rows = TRUE),
+  tax_table(tax_mat),
+  sample_data(sample_df)
+)
+ps
+
+```
+
+# 2. Data Normalization and Filtering
+
+```{r}
+######## filtering ###############
+human_taxids <- taxa_names(ps)[
+  !is.na(tax_table(ps)[, "Genus"]) & tax_table(ps)[, "Genus"] == "Homo"
+]
+contaminant_taxids <- unique(c("9606", human_taxids)); print(contaminant_taxids)
+ps_clean <- prune_taxa(!taxa_names(ps) %in% contaminant_taxids, ps) #non-normalize ps object
+ps_clean <- subset_taxa(ps, 
+  is.na(Class) | Class != "Mammalia"
+)
+
+prevelance <- 0.001
+ps_rel <- transform_sample_counts(ps_clean, function(x) x / sum(x))
+keep_taxa <- taxa_names(ps_rel)[apply(otu_table(ps_rel), 1, max) > prevelance]
+ps_trusted <- prune_taxa(keep_taxa, ps_clean) #up to normalize
+```
+
+Check-up Pre-rarefaction curve
+
+```{r}
+# Pre-rarefaction curve
+
+## -> pre-rarefaction / depth QC curve (diagnostic only -- not used to normalize) <- ##
+tab <- phyloseq::otu_table(ps_clean)
+class(tab) <- "matrix" # as.matrix() will do nothing
+
+## Warning in class(tab) <- "matrix": Setting class(x) to "matrix" sets attribute
+## to NULL; result will no longer be an S4 object
+
+## you get a warning here, but this is what we need to have
+tab <- t(tab) # transpose observations to rows
+folder_path <- "/Users/carolinasantos/Documents"
+# Define the file name including the folder path
+prerar <- paste0(folder_path,"rarefaction_curve_before_rarefraction_grinnaqua.png")
+
+n_samples <- nrow(tab)
+
+# Generate a color palette (Set3 works well for many colors)
+palette_func <- colorRampPalette(brewer.pal(12, "Set3"))
+sample_colors <- palette_func(n_samples)
+png(file = "/Users/carolinasantos/Documents/rarefaction_plot.png", width = 800, height = 600)
+# Plot with color palette
+rarecurve(
+  tab, 
+  step = 10000, 
+  lwd = 2, 
+  ylab = "Observed ASVs", 
+  xlab = "Sequencing Depth", 
+  label = TRUE, 
+  col = sample_colors
+)
+dev.off()
+```
+
+Library size / sequencing depth summary
+
+```{r}
+
+###### Library size / sequencing depth summary ############
+
+# Using ps_clean (post-contaminant removal, pre-normalization)
+lib_sizes_clean <- sample_sums(ps_clean)
+
+# Using ps_trusted (post-prevalence filtering, ready for normalization)
+lib_sizes_trusted <- sample_sums(ps_trusted)
+
+# Summary stats function
+depth_summary <- function(lib_sizes, label) {
+  cat("\n===", label, "===\n")
+  cat("N samples:", length(lib_sizes), "\n")
+  cat("Total reads:", sum(lib_sizes), "\n")
+  cat("Mean reads/sample:", round(mean(lib_sizes), 1), "\n")
+  cat("Median reads/sample:", round(median(lib_sizes), 1), "\n")
+  cat("Min reads/sample:", min(lib_sizes), "(", names(which.min(lib_sizes)), ")\n")
+  cat("Max reads/sample:", max(lib_sizes), "(", names(which.max(lib_sizes)), ")\n")
+  cat("SD:", round(sd(lib_sizes), 1), "\n")
+  cat("Range ratio (max/min):", round(max(lib_sizes) / min(lib_sizes), 1), "x\n")
+}
+
+depth_summary(lib_sizes_clean, "ps_clean (post-contaminant removal)")
+depth_summary(lib_sizes_trusted, "ps_trusted (post-prevalence filter)") #it has an even-depth SD of 1.5M reads and mean of 11M, so no high inter-sample depth variablity
+
+# Full per-sample table, sorted ascending (useful to spot outliers)
+depth_table <- data.frame(
+  sample = names(lib_sizes_trusted),
+  reads = lib_sizes_trusted
+) %>%
+  arrange(reads)
+
+print(depth_table) #samples with reads between 8M up to 17.5M
+
+# Optional: visualize the distribution to spot outlier samples
+library(ggplot2)
+p_reads <- ggplot(depth_table, aes(x = reorder(sample, reads), y = reads)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(x = "Sample", y = "Reads (post-filtering)", 
+       title = "Library size per sample") +
+  theme_minimal()
+print(p_reads)
+#ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/library_sizes_barplot.png", 
+      # width = 8, height = 10)
+
+```
+
+
+## 2.1 Normalization
+
+```{r}
+
+# 1st option: TSS Relative abundance transform on ps_trusted (post-prevalence filter) <--
+ps_scaled <- transform_sample_counts(ps_trusted, function(x) x / sum(x))
+
+
+# 2nd option: Common scaling normalization - McMurdie & Holmes
+lib_sizes <- sample_sums(ps_trusted)
+min_lib   <- min(lib_sizes)
+
+scaling_factors <- min_lib / lib_sizes
+
+otu <- as(otu_table(ps_trusted), "matrix")
+if (!taxa_are_rows(ps_trusted)) otu <- t(otu)   # ensure taxa x samples orientation
+
+# Multiply each sample's column by its scaling factor
+otu_scaled <- sweep(otu, 2, scaling_factors[colnames(otu)], FUN = "*")
+
+# Rebuild phyloseq object with scaled counts
+ps_scaled <- ps_trusted
+otu_table(ps_scaled) <- otu_table(otu_scaled, taxa_are_rows = TRUE)
+
+# Sanity check: scaled library sizes should now all equal min_lib
+sample_sums(ps_scaled)
+
+```
+
+# 3. Taxonomy composition bar plot
+
+```{r}
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream"
+  if (!dir.exists(folder_path)) {
+    dir.create(folder_path)
+    cat("Folder created successfully!\n")
+  } else {
+    cat("Folder already exists!\n")
+  }
+```
+
+Phylum
+
+```{r}
+
+###### Taxonomic composition bar plot, aggregated per condition ############
+
+# Agglomerate at Phylum level (swap to "Genus" if you want finer resolution)
+ps_phylum <- tax_glom(ps_clean, taxrank = "Phylum", NArm = TRUE)
+
+# Convert to relative abundance per sample first (so each sample contributes equally,
+# regardless of its sequencing depth, before averaging within groups)
+ps_phylum_rel <- transform_sample_counts(ps_phylum, function(x) x / sum(x))
+
+# Melt to long format
+phylum_df <- psmelt(ps_phylum_rel)
+phylum_df$time_h <- as.factor(phylum_df$`time..h.`)
+
+top_phyla_per_group <- phylum_df %>%
+  group_by(tissue, time..h., experimental_conditions, Phylum) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop") %>%
+  group_by(tissue, time..h., experimental_conditions) %>%
+  slice_max(order_by = mean_abund, n = 10) %>%
+  pull(Phylum) %>%
+  unique()
+
+# Recode anything not in the combined group-top set as "Others"
+phylum_df <- phylum_df %>%
+  mutate(Phylum = ifelse(Phylum %in% top_phyla_per_group, Phylum, "Others"))
+
+group_df <- phylum_df %>%
+  group_by(Sample, tissue, time..h., experimental_conditions, Phylum) %>%
+  summarise(Abundance = sum(Abundance), .groups = "drop") %>%   # collapse duplicate "Others" rows WITHIN each sample
+  group_by(tissue, time..h., experimental_conditions, Phylum) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop")     # then average across samples
+
+group_df$time_h <- factor(group_df$time..h.) 
+###### Plot ############
+custom_cols <- colorRampPalette(brewer.pal(8, "Set3"))(15)
+ggplot(group_df, aes(x = experimental_conditions, y = mean_abund, fill = Phylum)) +
+  geom_col(position = "stack", width = 0.7, color = "black", linewidth = 0.3) + 
+  facet_grid(tissue ~ time_h) +
+  #scale_fill_grey(start = 0.2, end = 0.9) +
+  scale_y_continuous(labels = percent_format()) + 
+  #scale_fill_viridis_d(option = "viridis") + 
+  scale_fill_manual(values = custom_cols) +
+ # scale_fill_manual(values = ltc("hat")) +
+  labs(
+    x = NULL,
+    y = "Mean relative abundance",
+    fill = "Phylum",
+    title = "Taxonomic composition by tissue, time, and condition"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 0, hjust = 0.5),
+    strip.background = element_rect(fill = "grey90"),
+    strip.text = element_text(size = 13, face = "bold"),
+    legend.key.size = unit(0.4, "cm")
+  )
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/taxonomy_composition_by_condition.png",
+       width = 9, height = 6, dpi = 300)
+```
+
+Genus
+
+```{r}
+###### genus level ######
+
+# Agglomerate at Phylum level (swap to "Genus" if you want finer resolution)
+ps_genus <- tax_glom(ps_clean, taxrank = "Genus", NArm = TRUE)
+#ps_genus@tax_table
+#some metrics:
+genus_sums <- taxa_sums(ps_genus)
+sum(genus_sums > 0)   # how many genera actually have reads somewhere
+sum(genus_sums == 0)  # how many are all-zero (present in tax_table, but no reads)
+
+# See the actual nonzero genera, sorted by total abundance
+sort(genus_sums[genus_sums > 0], decreasing = TRUE)
+# Convert to relative abundance per sample first (so each sample contributes equally,
+# regardless of its sequencing depth, before averaging within groups)
+ps_genus_rel <- transform_sample_counts(ps_genus, function(x) x / sum(x))
+genus_sums <- taxa_sums(ps_genus_rel)
+sum(genus_sums > 0)   # how many genera actually have reads somewhere
+sum(genus_sums == 0) # no genus without reads
+# Melt to long format
+genus_df <- psmelt(ps_genus_rel)
+genus_df$time_h <- as.factor(genus_df$`time..h.`)
+
+top_genus <- genus_df %>%
+  group_by(tissue, time..h., experimental_conditions, Genus) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop") %>%
+  group_by(tissue, time..h., experimental_conditions) %>%
+  slice_max(order_by = mean_abund, n = 10) %>%
+  pull(Genus) %>%
+  unique()
+
+# Recode anything not in the combined group-top set as "Others"
+genus_df <- genus_df %>%
+  mutate(Genus = ifelse(Genus %in% top_genus, Genus, "Others"))
+
+group_df <- genus_df %>%
+  group_by(Sample, tissue, time..h., experimental_conditions, Genus) %>%
+  summarise(Abundance = sum(Abundance), .groups = "drop") %>%   # collapse duplicate "Others" rows WITHIN each sample
+  group_by(tissue, time..h., experimental_conditions, Genus) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop")     # then average across samples
+
+group_df$time_h <- factor(group_df$time..h.) 
+genus_levels <- setdiff(unique(group_df$Genus), "Others")
+group_df$Genus <- factor(group_df$Genus, levels = c(genus_levels, "Others"))
+num_genera <- length(genus_levels)
+genus_cols <- colorRampPalette(brewer.pal(8, "Set3"))(num_genera)
+
+# 3. Create a named color vector pinning "Others" to an intermediate grey ("grey60")
+custom_cols <- setNames(
+  c(genus_cols, "grey60"),
+  c(genus_levels, "Others")
+)
+###### Plot ############
+#custom_cols <- colorRampPalette(brewer.pal(8, "Set3"))(16)
+ggplot(group_df, aes(x = experimental_conditions, y = mean_abund, fill = Genus)) +
+  geom_col(position = "stack", width = 0.7, color = "black", linewidth = 0.3) + 
+  facet_grid(tissue ~ time_h) +
+  #scale_fill_grey(start = 0.2, end = 0.9) +
+  scale_y_continuous(labels = percent_format()) + 
+  scale_fill_manual(values = custom_cols) +
+  labs(
+    x = NULL,
+    y = "Mean relative abundance",
+    fill = "Genus",
+    title = "Taxonomic composition by tissue, time, and condition"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 0, hjust = 0.5),
+    strip.background = element_rect(fill = "grey90"),
+    strip.text = element_text(size = 13, face = "bold"),
+    legend.key.size = unit(0.4, "cm")
+  )
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/taxonomy_composition_by_condition_genus.png",
+       width = 9, height = 6, dpi = 300)
+
+#presence of virus
+virus_summary <- genus_df %>%
+  filter(Genus == "Novirhabdovirus") %>%
+  group_by(tissue, time..h., experimental_conditions) %>%
+  summarise(
+    n_samples       = n(),
+    n_detected      = sum(Abundance > 0),
+    mean_abund      = mean(Abundance),
+    max_abund       = max(Abundance),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(mean_abund))
+
+print(virus_summary, n = Inf) #null
+```
+
+
+Species
+
+```{r}
+###### genus level ######
+
+# Agglomerate at species level
+ps_species <- tax_glom(ps_clean, taxrank = "Species", NArm = TRUE)
+#ps_species@tax_table
+#some metrics:
+species_sums <- taxa_sums(ps_species)
+sum(species_sums > 0)   # how many genera actually have reads somewhere
+sum(species_sums == 0)  # how many are all-zero (present in tax_table, but no reads)
+
+# See the actual nonzero genera, sorted by total abundance
+sort(species_sums[species_sums > 0], decreasing = TRUE)
+# Convert to relative abundance per sample first (so each sample contributes equally,
+# regardless of its sequencing depth, before averaging within groups)
+ps_species_rel <- transform_sample_counts(ps_species, function(x) x / sum(x))
+species_sums <- taxa_sums(ps_species_rel)
+sum(species_sums > 0)   # how many genera actually have reads somewhere
+sum(species_sums == 0) 
+# Melt to long format
+species_df <- psmelt(ps_species_rel)
+species_df$time_h <- as.factor(species_df$`time..h.`)
+
+top_species <- species_df %>%
+  group_by(tissue, time..h., experimental_conditions, Species) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop") %>%
+  group_by(tissue, time..h., experimental_conditions) %>%
+  slice_max(order_by = mean_abund, n = 15) %>%
+  pull(Species) %>%
+  unique()
+
+# Recode anything not in the combined group-top set as "Others"
+species_df <- species_df %>%
+  mutate(Species = ifelse(Species %in% top_species, Species, "Others"))
+
+group_df <- species_df %>%
+  group_by(Sample, tissue, time..h., experimental_conditions, Species) %>%
+  summarise(Abundance = sum(Abundance), .groups = "drop") %>%   # collapse duplicate "Others" rows WITHIN each sample
+  group_by(tissue, time..h., experimental_conditions, Species) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop")     # then average across samples
+
+group_df$time_h <- factor(group_df$time..h.) 
+species_levels <- setdiff(unique(group_df$Species), "Others")
+group_df$Species <- factor(group_df$Species, levels = c(species_levels, "Others"))
+###### Plot ############
+custom_cols <- colorRampPalette(brewer.pal(8, "Set3"))(18)
+ggplot(group_df, aes(x = experimental_conditions, y = mean_abund, fill = Species)) +
+  geom_col(position = "stack", width = 0.7, color = "black", linewidth = 0.3) + 
+  facet_grid(tissue ~ time_h) +
+  #scale_fill_grey(start = 0.2, end = 0.9) +
+  scale_y_continuous(labels = percent_format()) + 
+  scale_fill_manual(values = custom_cols) +
+  labs(
+    x = NULL,
+    y = "Mean relative abundance",
+    fill = "Species",
+    title = "Taxonomic composition by tissue, time, and condition"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 0, hjust = 0.5),
+    strip.background = element_rect(fill = "grey90"),
+    strip.text = element_text(size = 13, face = "bold"),
+    legend.key.size = unit(0.4, "cm")
+  )
+ggsave("/Users/carolinasantos//Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/taxonomy_composition_by_condition_species.png",
+       width = 9, height = 6, dpi = 300)
+
+
+
+```
+
+
+
+# 4. Diversity Analysis
+
+## 4.1 Alpha Diversity
+
+```{r}
+#For alpha and beta diversity: normalized reads
+
+# Shannon + Simpson from scaled counts
+alpha_div <- estimate_richness(ps_scaled, measures = c("Shannon", "Simpson")) #ignore warning; no singletons bc of filtering step
+alpha_div$sample <- rownames(alpha_div)
+
+# Chao1 (+ its SE) from raw/unscaled counts
+chao1_div <- estimate_richness(ps_clean, measures = "Chao1") #ps_clean instead of ps_trusted bc of prevelence filtering, Chao1 needs every reads to estimate richness
+chao1_div$sample <- rownames(chao1_div)
+
+# Merge into one alpha diversity table, by sample
+alpha_div <- merge(alpha_div, chao1_div, by = "sample")
+
+# Merge with metadata
+metadata_df <- data.frame(sample_data(ps_scaled))
+metadata_df$sample <- rownames(metadata_df)
+
+alpha_df <- merge(alpha_div, metadata_df, by = "sample")
+
+# convert variables
+#time as time..h.
+alpha_df <- alpha_df %>%
+  mutate(time = factor(`time..h.`, levels = c(0, 24, 72, 120),
+                        labels = c("0h", "24h", "72h", "120h"))) %>%
+  select(-`time..h.`)
+
+alpha_df$experimental_conditions <- factor(alpha_df$experimental_conditions,
+                                            levels = c("CTRL", "MET"))
+alpha_df$tissue <- factor(alpha_df$tissue,
+                           levels = c("Gills", "Skin"))
+
+alpha_df$health_status <- factor(alpha_df$health_status,
+                           levels = c("Infected", "Non-infected"))
+
+write.csv(alpha_df,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_all_indices.csv",
+          row.names = FALSE)
+
+```
+
+#### Shannon
+
+#####Model shannon
+
+```{r}
+
+################### subsetting ###########
+#check assumption per tissue
+alpha_df %>%
+  group_by(tissue) %>% #gills not normal 0.0488
+  summarise(shapiro_p = shapiro.test(Shannon)$p.value)
+
+alpha_df %>%
+  group_by(tissue, experimental_conditions) %>% #head kidney not normal
+  summarise(n = n(), shapiro_p = if(n() >= 3) shapiro.test(Shannon)$p.value else NA) 
+
+# Homogeneity of variance across tissue (main grouping that matters most)
+leveneTest(Shannon ~ tissue, data = alpha_df)
+leveneTest(Shannon ~ tissue * experimental_conditions, data = alpha_df) #homocestacity 
+
+# to see if there is differences between skin and gills on time 0 for non-infected
+baseline_df <- alpha_df %>% filter(time == "0h", health_status == "Non-infected")
+wilcox.test(Shannon ~ tissue, data = baseline_df) #no sign  0.09307
+
+# to see changes overtime on infected vs non-infected
+compare_by_timepoint_condition <- function(df) {
+  df %>%
+    filter(time != "0h") %>%
+    group_by(tissue, experimental_conditions, time) %>%
+    summarise(
+      n_infected = sum(health_status == "Infected"),
+      n_noninfected = sum(health_status == "Non-infected"),
+      p_value = wilcox.test(Shannon ~ health_status, data = cur_data())$p.value,
+      .groups = "drop"
+    ) %>%
+    mutate(p_adj = p.adjust(p_value, method = "BH"))
+}
+
+results_by_condition <- compare_by_timepoint_condition(alpha_df)
+results_by_condition
+
+#to answer: does MET modultae the infection effect?
+library(broom)
+
+interaction_df <- alpha_df %>% filter(time != "0h")
+
+interaction_results <- interaction_df %>%
+  group_by(tissue, time) %>%
+  group_split() %>%
+  map_dfr(~ {
+    mod <- lm(Shannon ~ health_status * experimental_conditions, data = .x)
+    tidy(mod) %>%
+      filter(term == "health_statusNon-infected:experimental_conditionsMET") %>%
+      mutate(tissue = unique(.x$tissue), time = unique(.x$time))
+  }) %>%
+  relocate(tissue, time) %>%
+  mutate(p_adj = p.adjust(p.value, method = "BH"))
+
+interaction_results
+```
+
+##### plot
+
+```{r}
+# plot 1: non infected time 0: compare skin and gills natural microbiome
+baseline_df <- alpha_df %>% filter(time == "0h", health_status == "Non-infected")
+
+shannon_baseline_p <- ggplot(baseline_df, aes(x = tissue, y = Shannon, fill = tissue)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  scale_fill_manual(values = c("Gills" = "#4477AA", "Skin" = "#CC6677")) +
+  stat_compare_means(method = "wilcox.test", label = "p.format",
+                      label.y = max(baseline_df$Shannon) * 1.08) +
+  labs(x = NULL, y = "Shannon diversity",
+       title = "Alpha diversity — Baseline (0h, Non-infected)") +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none")
+
+shannon_baseline_p
+#skin has higher diversity -> high dispersion
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_shannon_noninfected_tissue.tiff",
+       width = 7, height = 5, dpi = 300)
+
+#plot 2: infection vs non-infection over time (24,72,120h)
+
+
+ann_df <- results_by_condition %>%
+  mutate(label = ifelse(p_adj < 0.05,
+                         paste0("p.adj=", round(p_adj, 3), "*"),
+                         paste0("p.adj=", round(p_adj, 2))))
+
+
+
+shannon_p <- ggplot(interaction_df, aes(x = health_status, y = Shannon, fill = health_status)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  facet_grid(experimental_conditions + tissue ~ time) +
+  scale_fill_manual(values = c("Non-infected" = "#4477AA", "Infected" = "#CC6677")) +
+  geom_text(data = ann_df, aes(x = 1.5, y = Inf, label = label),
+            inherit.aes = FALSE, vjust = 1.5, size = 3.2) +
+  labs(x = NULL, y = "Shannon diversity",
+       title = "Alpha diversity — Infected vs Non-infected by tissue, condition, and time") +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none")
+
+shannon_p
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_shannon.tiff",
+       width = 7, height = 5, dpi = 300)
+
+
+```
+
+#### Simpson
+
+#####Model simpson
+
+```{r}
+################### subsetting ###########
+#check assumption per tissue
+alpha_df %>%
+  group_by(tissue) %>% #not normal 
+  summarise(shapiro_p = shapiro.test(Simpson)$p.value)
+
+alpha_df %>%
+  group_by(tissue, experimental_conditions) %>% #gills met not normal
+  summarise(n = n(), shapiro_p = if(n() >= 3) shapiro.test(Simpson)$p.value else NA) 
+
+# Homogeneity of variance across tissue (main grouping that matters most)
+leveneTest(Simpson ~ tissue, data = alpha_df) #no equal variances
+leveneTest(Simpson ~ tissue * experimental_conditions, data = alpha_df) #no equal variances 
+
+# to see if there is differences between skin and gills on time 0 for non-infected
+baseline_df <- alpha_df %>% filter(time == "0h", health_status == "Non-infected")
+wilcox.test(Simpson ~ tissue, data = baseline_df) #no sign  0.09307
+
+# to see changes overtime on infected vs non-infected
+compare_by_timepoint_condition <- function(df) {
+  df %>%
+    filter(time != "0h") %>%
+    group_by(tissue, experimental_conditions, time) %>%
+    summarise(
+      n_infected = sum(health_status == "Infected"),
+      n_noninfected = sum(health_status == "Non-infected"),
+      p_value = wilcox.test(Simpson ~ health_status, data = cur_data())$p.value,
+      .groups = "drop"
+    ) %>%
+    mutate(p_adj = p.adjust(p_value, method = "BH"))
+}
+
+results_by_condition <- compare_by_timepoint_condition(alpha_df)
+results_by_condition
+
+#to answer: does MET modultae the infection effect?
+library(broom)
+
+interaction_df <- alpha_df %>% filter(time != "0h")
+
+interaction_results <- interaction_df %>%
+  group_by(tissue, time) %>%
+  group_split() %>%
+  map_dfr(~ {
+    mod <- lm(Simpson ~ health_status * experimental_conditions, data = .x)
+    tidy(mod) %>%
+      filter(term == "health_statusNon-infected:experimental_conditionsMET") %>%
+      mutate(tissue = unique(.x$tissue), time = unique(.x$time))
+  }) %>%
+  relocate(tissue, time) %>%
+  mutate(p_adj = p.adjust(p.value, method = "BH"))
+
+interaction_results
+cor.test(alpha_df$Simpson, alpha_df$lib_size, method = "spearman") #only 10% but worth the adjustment
+ Interaction model (MET modulating infection effect), depth-adjusted
+simpson_interaction_results <- interaction_df %>%
+  group_by(tissue, time) %>%
+  group_split() %>%
+  map_dfr(~ {
+    mod <- lm(Simpson ~ health_status * experimental_conditions + lib_size, data = .x)
+    tidy(mod) %>%
+      filter(term == "health_statusNon-infected:experimental_conditionsMET") %>%
+      mutate(tissue = unique(.x$tissue), time = unique(.x$time))
+  }) %>%
+  relocate(tissue, time) %>%
+  mutate(p_adj = p.adjust(p.value, method = "BH"))
+
+simpson_interaction_results
+
+# Pairwise infected-vs-noninfected within each condition, depth-adjusted
+simpson_pairwise_adjusted <- alpha_df %>%
+  filter(time != "0h") %>%
+  group_by(tissue, experimental_conditions, time) %>%
+  group_split() %>%
+  map_dfr(~ {
+    mod <- lm(Simpson ~ health_status + lib_size, data = .x)
+    coefs <- summary(mod)$coefficients
+    tibble(
+      tissue = unique(.x$tissue),
+      experimental_conditions = unique(.x$experimental_conditions),
+      time = unique(.x$time),
+      p.value = coefs["health_statusNon-infected", "Pr(>|t|)"]
+    )
+  }) %>%
+  mutate(p_adj = p.adjust(p.value, method = "BH"))
+
+simpson_pairwise_adjusted
+
+```
+
+##### plot
+
+```{r}
+
+# plot 1: non infected time 0: compare skin and gills natural microbiome
+baseline_df <- alpha_df %>% filter(time == "0h", health_status == "Non-infected")
+
+simpson_baseline_p <- ggplot(baseline_df, aes(x = tissue, y = Simpson, fill = tissue)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  scale_fill_manual(values = c("Gills" = "#4477AA", "Skin" = "#CC6677")) +
+  stat_compare_means(method = "wilcox.test", label = "p.format",
+                      label.y = max(baseline_df$Simpson) * 1.08) +
+  labs(x = NULL, y = "Simpson diversity",
+       title = "Alpha diversity — Baseline (0h, Non-infected)") +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none")
+
+simpson_baseline_p
+#skin has higher diversity -> high dispersion
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_simpson_noninfected_tissue.tiff",
+       width = 7, height = 5, dpi = 300)
+
+#plot 2: infection vs non-infection over time (24,72,120h)
+
+
+ann_df <- results_by_condition %>%
+  mutate(label = ifelse(p_adj < 0.05,
+                         paste0("p.adj=", round(p_adj, 3), "*"),
+                         paste0("p.adj=", round(p_adj, 2))))
+
+
+
+simpson_p <- ggplot(interaction_df, aes(x = health_status, y = Simpson, fill = health_status)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  facet_grid(experimental_conditions + tissue ~ time) +
+  scale_fill_manual(values = c("Non-infected" = "#4477AA", "Infected" = "#CC6677")) +
+  geom_text(data = ann_df, aes(x = 1.5, y = Inf, label = label),
+            inherit.aes = FALSE, vjust = 1.5, size = 3.2) +
+  labs(x = NULL, y = "Simpson diversity",
+       title = "Alpha diversity — Infected vs Non-infected by tissue, condition, and time") +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none")
+
+simpson_p
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_simpson.tiff",
+       width = 7, height = 5, dpi = 300)
+
+# adjusted depth plot
+
+# y-position scaffolding
+y_max_df <- interaction_df %>%
+  group_by(tissue, time) %>%
+  summarise(y_max = max(Simpson, na.rm = TRUE), .groups = "drop")
+
+bracket_df <- simpson_pairwise_adjusted %>%
+  left_join(y_max_df, by = c("tissue", "time")) %>%
+  mutate(
+    xmin = ifelse(experimental_conditions == "CTRL", 1, 3),
+    xmax = ifelse(experimental_conditions == "CTRL", 2, 4),
+    y_position = y_max * 1.08,
+    label = ifelse(p_adj < 0.05,
+                    paste0("p.adj=", round(p_adj, 3), "*"),
+                    paste0("p.adj=", round(p_adj, 2)))
+  )
+
+interaction_label_df <- simpson_interaction_results %>%
+  left_join(y_max_df, by = c("tissue", "time")) %>%
+  mutate(
+    y_position = y_max * 1.22,
+    label = ifelse(p_adj < 0.05,
+                    paste0("interaction p.adj=", round(p_adj, 3), "*"),
+                    paste0("interaction p.adj=", round(p_adj, 2)))
+  )
+
+# reorder groups: Non-infected CTRL, Infected CTRL, Non-infected MET, Infected MET
+interaction_df <- interaction_df %>%
+  mutate(group_x = factor(
+    paste(health_status, experimental_conditions),
+    levels = c("Non-infected CTRL", "Infected CTRL",
+               "Non-infected MET", "Infected MET")
+  ))
+
+simpson_infection_p <- ggplot(interaction_df, aes(x = group_x, y = Simpson, fill = health_status)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  facet_grid(tissue ~ time) +
+  scale_fill_manual(values = c("Non-infected" = "#4477AA", "Infected" = "#CC6677")) +
+  geom_segment(data = bracket_df,
+               aes(x = xmin, xend = xmax, y = y_position, yend = y_position),
+               inherit.aes = FALSE) +
+  geom_segment(data = bracket_df,
+               aes(x = xmin, xend = xmin, y = y_position, yend = y_position * 0.97),
+               inherit.aes = FALSE) +
+  geom_segment(data = bracket_df,
+               aes(x = xmax, xend = xmax, y = y_position, yend = y_position * 0.97),
+               inherit.aes = FALSE) +
+  geom_text(data = bracket_df,
+            aes(x = (xmin + xmax) / 2, y = y_position * 1.03, label = label),
+            inherit.aes = FALSE, size = 3) +
+  geom_text(data = interaction_label_df,
+            aes(x = 2.5, y = y_position, label = label),
+            inherit.aes = FALSE, size = 2.8, fontface = "italic") +
+  labs(x = NULL, y = "Simpson diversity",
+       title = "Simpson — Infected vs Non-infected within CTRL and MET, by tissue and time") +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "bottom",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  coord_cartesian(clip = "off") +
+  expand_limits(y = 0)
+
+simpson_infection_p
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_simpson_infection.tiff",
+       width = 8, height = 6, dpi = 300)
+
+```
+
+#### Chao1
+
+#####Model Chao1
+
+```{r}
+alpha_df %>%
+  group_by(tissue) %>% #not normal 
+  summarise(shapiro_p = shapiro.test(Chao1)$p.value)
+
+alpha_df %>%
+  group_by(tissue, experimental_conditions) %>% #gills met not normal
+  summarise(n = n(), shapiro_p = if(n() >= 3) shapiro.test(Chao1)$p.value else NA) 
+library(broom)
+# Homogeneity of variance across tissue (main grouping that matters most)
+leveneTest(Chao1 ~ tissue, data = alpha_df) #equal variances
+leveneTest(Chao1 ~ tissue * experimental_conditions, data = alpha_df) #equal variances 
+
+# to see if there is differences between skin and gills on time 0 for non-infected
+baseline_df <- alpha_df %>% filter(time == "0h", health_status == "Non-infected")
+wilcox.test(Chao1 ~ tissue, data = baseline_df) #no sign  0.09307
+
+# to see changes overtime on infected vs non-infected
+chao1_models <- alpha_df %>%
+  filter(time != "0h") %>%
+  group_by(tissue, time) %>%
+  group_split() %>%
+  map_dfr(~ {
+    mod <- lm(Chao1 ~ health_status * experimental_conditions + lib_size, data = .x)
+    coefs <- summary(mod)$coefficients
+    term_name <- "health_statusNon-infected:experimental_conditionsMET"
+    tibble(
+      tissue = unique(.x$tissue),
+      time = unique(.x$time),
+      estimate = coefs[term_name, "Estimate"],
+      std.error = coefs[term_name, "Std. Error"],
+      statistic = coefs[term_name, "t value"],
+      p.value = coefs[term_name, "Pr(>|t|)"]
+    )
+  }) %>%
+  mutate(p_adj = p.adjust(p.value, method = "BH"))
+
+chao1_models
+write.csv(chao1_models,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/chao1_interaction_models_libsize_adjusted.csv",
+          row.names = FALSE)
+
+#check 
+chao1_libsize_cor <- cor.test(alpha_df$Chao1, alpha_df$lib_size, method = "spearman")
+cor_summary <- tidy(chao1_libsize_cor) %>%
+  mutate(test = "Chao1 vs lib_size (Spearman)") %>%
+  relocate(test)
+
+write.csv(cor_summary,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/chao1_libsize_correlation.csv",
+          row.names = FALSE)
+
+```
+
+##### plot
+
+```{r}
+
+# plot 1: non infected time 0: compare skin and gills natural microbiome
+wilcox.test(lib_size ~ tissue, data = baseline_df) #not normal, so no correlation with depth
+baseline_df <- alpha_df %>% filter(time == "0h", health_status == "Non-infected")
+
+chao1_baseline_p <- ggplot(baseline_df, aes(x = tissue, y = Chao1, fill = tissue)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  scale_fill_manual(values = c("Gills" = "#4477AA", "Skin" = "#CC6677")) +
+  stat_compare_means(method = "wilcox.test", label = "p.format",
+                      label.y = max(baseline_df$Chao1) * 1.08) +
+  labs(x = NULL, y = "Chao1 richness",
+       title = "Alpha diversity — Baseline (0h, Non-infected)") +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none")
+
+chao1_baseline_p
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_Chao1_noninfected_tissue.tiff",
+       width = 7, height = 5, dpi = 300)
+
+#plot 2: infection vs non-infection over time (24,72,120h)
+interaction_df <- interaction_df %>%
+  mutate(group_x = factor(
+    paste(health_status, experimental_conditions),
+    levels = c("Non-infected CTRL", "Infected CTRL",
+               "Non-infected MET", "Infected MET")
+  ))
+
+chao1_pairwise_adjusted <- alpha_df %>%
+  filter(time != "0h") %>%
+  group_by(tissue, experimental_conditions, time) %>%
+  group_split() %>%
+  map_dfr(~ {
+    mod <- lm(Chao1 ~ health_status + lib_size, data = .x)
+    coefs <- summary(mod)$coefficients
+    tibble(
+      tissue = unique(.x$tissue),
+      experimental_conditions = unique(.x$experimental_conditions),
+      time = unique(.x$time),
+      p.value = coefs["health_statusNon-infected", "Pr(>|t|)"]
+    )
+  }) %>%
+  mutate(p_adj = p.adjust(p.value, method = "BH"))
+library(ggsignif)
+
+bracket_df <- chao1_pairwise_adjusted %>%
+  mutate(
+    xmin = ifelse(experimental_conditions == "CTRL", 1, 3),
+    xmax = ifelse(experimental_conditions == "CTRL", 2, 4),
+    label = ifelse(p_adj < 0.05,
+                    paste0("p.adj=", round(p_adj, 3), "*"),
+                    paste0("p.adj=", round(p_adj, 2)))
+  )
+
+chao1_infection_p <- ggplot(interaction_df, aes(x = group_x, y = Chao1, fill = health_status)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  facet_grid(tissue ~ time) +
+  scale_fill_manual(values = c("Non-infected" = "#4477AA", "Infected" = "#CC6677")) +
+  # bracket lines
+  geom_segment(data = bracket_df,
+               aes(x = xmin, xend = xmax, y = y_position, yend = y_position),
+               inherit.aes = FALSE) +
+  geom_segment(data = bracket_df,
+               aes(x = xmin, xend = xmin, y = y_position, yend = y_position * 0.97),
+               inherit.aes = FALSE) +
+  geom_segment(data = bracket_df,
+               aes(x = xmax, xend = xmax, y = y_position, yend = y_position * 0.97),
+               inherit.aes = FALSE) +
+  geom_text(data = bracket_df,
+            aes(x = (xmin + xmax) / 2, y = y_position * 1.03, label = label),
+            inherit.aes = FALSE, size = 3) +
+  # interaction p-value, top of panel
+  geom_text(data = interaction_label_df,
+            aes(x = 2.5, y = y_position, label = label),
+            inherit.aes = FALSE, size = 2.8, fontface = "italic") +
+  labs(x = NULL, y = "Chao1 richness",
+       title = "Chao1 — Infected vs Non-infected within CTRL and MET, by tissue and time") +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "bottom",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  coord_cartesian(clip = "off") +
+  expand_limits(y = 0)  # room for brackets above data
+
+chao1_infection_p
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_chao1_infection.tiff",
+       width = 8, height = 6, dpi = 300)
+
+```
+
+tissue proof of significance
+
+```{r}
+#compare everything
+alpha_df_long <- alpha_df %>%
+  pivot_longer(
+    cols = c("Chao1", "Shannon", "Simpson"),
+    names_to = "metric",
+    values_to = "value"
+  ) %>%
+  mutate(metric = factor(metric, levels = c("Chao1", "Shannon", "Simpson")))
+
+## ---- Tissue-level test per metric ----
+## Chao1: depth-adjusted (lm with lib_size covariate, given ρ=0.60 correlation)
+## Shannon & Simpson: plain Wilcoxon (no established depth confound; non-normal per Shapiro)
+
+chao1_mod   <- lm(Chao1 ~ tissue + lib_size, data = alpha_df)
+p_tissue_chao1 <- summary(chao1_mod)$coefficients["tissueSkin", "Pr(>|t|)"]
+
+p_tissue_shannon <- wilcox.test(Shannon ~ tissue, data = alpha_df)$p.value
+p_tissue_simpson <- wilcox.test(Simpson ~ tissue, data = alpha_df)$p.value
+
+tissue_labels <- data.frame(
+  metric = factor(c("Chao1", "Shannon", "Simpson"), levels = c("Chao1", "Shannon", "Simpson")),
+  label = c(
+    paste0("Tissue (lib_size-adj. lm): p = ", signif(p_tissue_chao1, 3),
+           ifelse(p_tissue_chao1 < 0.001, " ***",
+                  ifelse(p_tissue_chao1 < 0.05, " *", ""))),
+    paste0("Tissue (Wilcoxon): p = ", signif(p_tissue_shannon, 3),
+           ifelse(p_tissue_shannon < 0.001, " ***",
+                  ifelse(p_tissue_shannon < 0.05, " *", ""))),
+    paste0("Tissue (Wilcoxon): p = ", signif(p_tissue_simpson, 3),
+           ifelse(p_tissue_simpson < 0.001, " ***",
+                  ifelse(p_tissue_simpson < 0.05, " *", "")))
+  )
+)
+
+## ---- Plot ----
+tissue_panel <- ggplot(alpha_df_long, aes(x = tissue, y = value, fill = tissue)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2, alpha = 0.7) +
+  facet_wrap(~ metric, scales = "free_y", nrow = 1) +
+  geom_text(
+    data = tissue_labels,
+    aes(x = -Inf, y = Inf, label = label),
+    inherit.aes = FALSE,
+    hjust = -0.05, vjust = 1.5, size = 3.2
+  ) +
+  scale_fill_manual(values = c("Gills" = "#4477AA", "Skin" = "#CC6677")) +
+  labs(x = "Tissue", y = "Alpha Diversity Value",
+       title = "Alpha Diversity by Tissue (Gills vs Skin)") +
+  theme_bw(base_size = 12) +
+  theme(
+    legend.position = "none",
+    strip.background = element_rect(fill = "grey92"),
+    strip.text = element_text(face = "bold", size = 11)
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.2)))
+
+tissue_panel
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_tissue.tiff",
+       width = 8, height = 6, dpi = 300)
+```
+
+
+
+## 4.2 Beta Diversity
+
+```{r}
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/beta_diversity"
+  if (!dir.exists(folder_path)) {
+    dir.create(folder_path)
+    cat("Folder created successfully!\n")
+  } else {
+    cat("Folder already exists!\n")
+  }
+
+ps_beta <- ps_scaled
+
+```
+
+#####Data prep and PERMANOVA
+
+
+```{r}
+# Set base export directory
+out_dir <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/beta_diversity/"
+
+# Convert metadata factors
+metadata <- data.frame(sample_data(ps_beta))
+metadata$experimental_conditions <- as.factor(metadata$experimental_conditions)
+metadata$time <- as.factor(metadata$time)
+sample_data(ps_beta) <- sample_data(metadata)
+
+# Calculate distance matrix (Full dataset)
+dist_matrix <- phyloseq::distance(ps_beta, method = "bray")
+metadata <- data.frame(sample_data(ps_beta))
+
+# ---- BETADISPERSION ----
+
+# Fit betadisper models
+dispersion_tissue       <- betadisper(dist_matrix, metadata$tissue)
+dispersion_health       <- betadisper(dist_matrix, metadata$health_status)
+dispersion_time         <- betadisper(dist_matrix, metadata$time)
+
+# Tissue subsets
+ps_gills   <- subset_samples(ps_beta, tissue == "Gills")
+dist_gills <- phyloseq::distance(ps_gills, method = "bray")
+meta_gills <- data.frame(sample_data(ps_gills))
+
+ps_skin    <- subset_samples(ps_beta, tissue == "Skin")
+dist_skin  <- phyloseq::distance(ps_skin, method = "bray")
+meta_skin  <- data.frame(sample_data(ps_skin))
+
+dispersion_health_gills <- betadisper(dist_gills, meta_gills$health_status)
+dispersion_health_skin  <- betadisper(dist_skin, meta_skin$health_status)
+dispersion_time_gills   <- betadisper(dist_gills, meta_gills$time)
+dispersion_time_skin    <- betadisper(dist_skin, meta_skin$time)
+
+# Helper function to extract permutest tables
+extract_betadisper <- function(disp_obj, label) {
+  ptest <- permutest(disp_obj, permutations = 999)
+  df <- as.data.frame(ptest$tab)
+  df$Comparison <- label
+  df$Term <- rownames(df)
+  df <- df[, c("Comparison", "Term", "Df", "Sum Sq", "Mean Sq", "F", "N.Perm", "Pr(>F)")]
+  return(df)
+}
+
+# Combine all betadispersions into one data frame
+betadisper_results <- rbind(
+  extract_betadisper(dispersion_tissue, "Overall - Tissue"),
+  extract_betadisper(dispersion_health, "Overall - Health Status"),
+  extract_betadisper(dispersion_time, "Overall - Time"),
+  extract_betadisper(dispersion_health_gills, "Gills - Health Status"),
+  extract_betadisper(dispersion_health_skin, "Skin - Health Status"),
+  extract_betadisper(dispersion_time_gills, "Gills - Time"),
+  extract_betadisper(dispersion_time_skin, "Skin - Time")
+)
+
+# Export Betadispersions
+write.csv(betadisper_results, paste0(out_dir, "betadisper_summary_results.csv"), row.names = FALSE)
+
+# ---------- PERMANOVA MODELS & EXPORT ----------
+# Full dataset
+permanova_full <- adonis2(dist_matrix ~ health_status * time * tissue, data = metadata, permutations = 10000, by = "terms")
+write.csv(as.data.frame(permanova_full), paste0(out_dir, "permanova_full.csv"), row.names = TRUE)
+
+# Gills subset
+permanova_gills <- adonis2(dist_gills ~ health_status * time, data = meta_gills, permutations = 10000, by = "terms")
+write.csv(as.data.frame(permanova_gills), paste0(out_dir, "permanova_gills.csv"), row.names = TRUE)
+
+# Skin subset
+permanova_skin <- adonis2(dist_skin ~ health_status * time, data = meta_skin, permutations = 10000, by = "terms")
+write.csv(as.data.frame(permanova_skin), paste0(out_dir, "permanova_skin.csv"), row.names = TRUE)
+
+# ----------------- PAIRWISE PERMANOVA --------------------
+
+# Pairwise PERMANOVA overall time
+pw_time_overall <- pairwise.adonis(x = dist_matrix, factors = metadata$time, p.adjust.m = "BH", perm = 9999)
+pw_time_overall$Subset <- "Overall"
+
+# Pairwise PERMANOVA time within Gills
+pw_time_gills <- pairwise.adonis(x = dist_gills, factors = meta_gills$time, p.adjust.m = "BH", perm = 9999)
+pw_time_gills$Subset <- "Gills"
+
+# Pairwise PERMANOVA time within Skin
+pw_time_skin <- pairwise.adonis(x = dist_skin, factors = meta_skin$time, p.adjust.m = "BH", perm = 9999)
+pw_time_skin$Subset <- "Skin"
+
+# Combine pairwise PERMANOVA results
+pairwise_time_combined <- rbind(pw_time_overall, pw_time_gills, pw_time_skin)
+
+# Rearrange columns for clarity
+pairwise_time_combined <- pairwise_time_combined[, c("Subset", "pairs", "Df", "SumsOfSqs", "F.Model", "R2", "p.value", "p.adjusted")]
+
+# Export Pairwise PERMANOVA
+write.csv(pairwise_time_combined, paste0(out_dir, "pairwise_permanova_time.csv"), row.names = FALSE)
+
+library(pairwiseAdonis)
+
+#Community composition differences between time
+
+# Pairwise comparisons overall
+pw_time_overall <- pairwise.adonis(x = dist_matrix, factors = metadata$time, p.adjust.m = "BH", perm = 9999)
+cat("\n--- Pairwise PERMANOVA: Overall Time ---\n")
+print(pw_time_overall)
+
+# Pairwise comparisons within Gills
+pw_time_gills <- pairwise.adonis(x = dist_gills, factors = meta_gills$time, p.adjust.m = "BH", perm = 9999)
+cat("\n--- Pairwise PERMANOVA: Gills Time ---\n")
+print(pw_time_gills)
+
+# Pairwise comparisons within Skin
+pw_time_skin <- pairwise.adonis(x = dist_skin, factors = meta_skin$time, p.adjust.m = "BH", perm = 9999)
+cat("\n--- Pairwise PERMANOVA: Skin Time ---\n")
+print(pw_time_skin)
+
+# View ONLY significant time-level pairs (p.adjusted < 0.05)
+cat("\n--- Significant Pairwise PERMANOVA Differences (Skin) ---\n")
+print(subset(pw_time_skin, p.adjusted < 0.05))
+
+#TUKEY HSD BETADISPERSION (Variance Differences Between Time Points)
+
+# Post-hoc Tukey HSD test on betadisper objects
+tukey_time_overall <- TukeyHSD(dispersion_time)
+tukey_time_gills   <- TukeyHSD(dispersion_time_gills)
+tukey_time_skin    <- TukeyHSD(dispersion_time_skin)
+
+cat("\n--- Tukey HSD Betadispersion: Overall Time ---\n")
+print(tukey_time_overall)
+
+cat("\n--- Tukey HSD Betadispersion: Gills Time ---\n")
+print(tukey_time_gills)
+
+cat("\n--- Tukey HSD Betadispersion: Skin Time ---\n")
+print(tukey_time_skin)
+
+# Combine outputs
+pw_combined <- rbind(
+  cbind(Subset = "Overall", pw_time_overall),
+  cbind(Subset = "Gills", pw_time_gills),
+  cbind(Subset = "Skin", pw_time_skin)
+)
+
+write.csv(pw_combined, paste0(out_dir, "pairwise_permanova_time_levels.csv"), row.names = FALSE)
+
+
+```
+
+
+
+### Plot
+
+```{r}
+
+ord_function_3var <- function(phyloseq_object, method, distance_metric, 
+                                color_f, shape_f, facet_f, permanova_result, folder_path = ".") {
+  
+  ord_result <- ordinate(phyloseq_object, method = method, distance = distance_metric)
+  
+  dist_matrix <- phyloseq::distance(phyloseq_object, method = distance_metric)
+  metadata <- data.frame(sample_data(phyloseq_object))
+  
+  form <- as.formula(paste("dist_matrix ~", color_f, "+", shape_f, "+", facet_f))
+  permanova <- permanova_result
+  
+  get_label <- function(term) {
+    p <- permanova[term, "Pr(>F)"]
+    r2 <- round(permanova[term, "R2"], 3)
+    p_label <- if (p < 0.001) "< 0.001" else formatC(p, format = "f", digits = 3)
+    paste0(r2, ", p = ", p_label)
+  }
+  
+  subtitle_text <- paste0(
+    color_f, ": R2 = ", get_label(color_f), "\n",
+    shape_f, ": R2 = ", get_label(shape_f), "\n",
+    facet_f, ": R2 = ", get_label(facet_f)
+  )
+  
+  # Pairwise on tissue — note: with only 2 levels (Gills/Skin), this reproduces
+  # the main term's result exactly; kept here for pipeline consistency only.
+  pairwise_results <- pairwise.adonis2(
+    as.formula(paste("dist_matrix ~", color_f)),
+    data = metadata,
+    permutations = 10000,
+    p.adjust.m = "BH"
+  )
+  
+  plot_ord <- plot_ordination(phyloseq_object, ord_result, 
+                               color = color_f, shape = shape_f) + 
+    stat_ellipse(aes(group = !!sym(color_f), fill = !!sym(color_f)), 
+                  geom = "polygon", type = "t", alpha = 0.1, show.legend = FALSE) +
+    geom_point(size = 3.5) +
+    facet_wrap(as.formula(paste("~", facet_f)), nrow = 1) +
+    theme_classic() + 
+    labs(title = paste0(toupper(method), " (", distance_metric, ")"),
+         subtitle = subtitle_text,
+         color = "Tissue", fill = "Tissue", shape = "Health status") +
+    scale_color_manual(values = c("Gills" = "#4477AA", "Skin" = "#CC6677")) +
+    scale_fill_manual(values = c("Gills" = "#4477AA", "Skin" = "#CC6677")) +
+    scale_shape_manual(
+      values = c("Infected" = 17, "Non-infected" = 16), na.translate = FALSE
+    ) +
+    theme(
+      plot.subtitle = element_text(size = 12, face = "italic"),
+      legend.title = element_text(size = 14),
+      strip.background = element_rect(fill = "grey92"),
+      strip.text = element_text(face = "bold", size = 11),
+      plot.caption = element_text(size = 10, face = "plain", hjust = 1)
+    )
+  
+  if (!dir.exists(folder_path)) dir.create(folder_path)
+  
+  plot_name <- paste0("PCOA_", method, "_", distance_metric, "_faceted_", facet_f, ".png")
+  ggsave(file.path(folder_path, plot_name), plot = plot_ord, width = 14, height = 5.5)
+  
+  pairwise_df <- do.call(rbind, lapply(names(pairwise_results)[-1], function(x) {
+    temp_df <- pairwise_results[[x]]
+    data.frame(
+      Comparison = x,
+      R2 = temp_df[1, "R2"],
+      F_Model = temp_df[1, "F"],
+      p_value = temp_df[1, "Pr(>F)"]
+    )
+  }))
+  
+  write.csv(pairwise_df, 
+            file.path(folder_path, paste0("pairwise_", method, "_", distance_metric, ".csv")), 
+            row.names = FALSE)
+  
+  return(list(ord = ord_result, plot = plot_ord, stats = permanova, pairwise = pairwise_results))
+}
+
+set.seed(125)
+results3 <- ord_function_3var(ps_beta, "PCoA", "bray", "tissue", "health_status", "time", permanova_result = permanova_full,
+                                folder_path = "output")
+results3$plot
+
+#subsetting: taking out tissue of the equation
+
+plot_ord_within_tissue <- function(phyloseq_object, method, distance_metric,
+                                     color_f, shape_f, facet_f, tissue_label,
+                                     folder_path = ".") {
+  
+  ord_result <- ordinate(phyloseq_object, method = method, distance = distance_metric)
+  dist_matrix <- phyloseq::distance(phyloseq_object, method = distance_metric)
+  metadata <- data.frame(sample_data(phyloseq_object))
+  
+  form <- as.formula(paste("dist_matrix ~", color_f, "*", facet_f))
+  permanova <- adonis2(form, data = metadata, permutations = 10000, by = "terms")
+  
+  get_label <- function(term) {
+    p <- permanova[term, "Pr(>F)"]
+    r2 <- round(permanova[term, "R2"], 3)
+    p_label <- if (p < 0.001) "< 0.001" else formatC(p, format = "f", digits = 3)
+    paste0(r2, ", p = ", p_label)
+  }
+  
+  subtitle_text <- paste0(
+    color_f, ": R2 = ", get_label(color_f), "\n",
+    facet_f, ": R2 = ", get_label(facet_f), "\n",
+    color_f, ":", facet_f, ": R2 = ", get_label(paste0(color_f, ":", facet_f))
+  )
+  
+  plot_ord <- plot_ordination(phyloseq_object, ord_result,
+                               color = color_f, shape = shape_f) +
+    stat_ellipse(aes(group = !!sym(color_f), fill = !!sym(color_f)),
+                  geom = "polygon", type = "t", alpha = 0.1, show.legend = FALSE) +
+    geom_point(size = 3.5) +
+    facet_wrap(as.formula(paste("~", facet_f)), nrow = 1) +
+    theme_classic() +
+    labs(title = paste0(toupper(method), " (", distance_metric, ") — ", tissue_label),
+         subtitle = subtitle_text,
+         color = "Health status", fill = "Health status", shape = "Condition") +
+    scale_color_manual(values = c("Infected" = "#CC6677", "Non-infected" = "#4477AA")) +
+    scale_fill_manual(values = c("Infected" = "#CC6677", "Non-infected" = "#4477AA")) +
+    scale_shape_manual(values = c("CTRL" = 16, "MET" = 17)) +
+    theme(
+      plot.subtitle = element_text(size = 12, face = "italic"),
+      legend.title = element_text(size = 14),
+      strip.background = element_rect(fill = "grey92"),
+      strip.text = element_text(face = "bold", size = 11)
+    )
+  
+  if (!dir.exists(folder_path)) dir.create(folder_path)
+  plot_name <- paste0("PCOA_", tolower(tissue_label), "_", method, "_", distance_metric, ".png")
+  ggsave(file.path(folder_path, plot_name), plot = plot_ord, width = 14, height = 5.5)
+  
+  return(list(ord = ord_result, plot = plot_ord, stats = permanova))
+}
+
+set.seed(125)
+results_gills <- plot_ord_within_tissue(ps_gills, "PCoA", "bray",
+                                          "health_status", "experimental_conditions", "time",
+                                          "Gills", folder_path = "output")
+results_gills$plot
+
+results_skin <- plot_ord_within_tissue(ps_skin, "PCoA", "bray",
+                                         "health_status", "experimental_conditions", "time",
+                                         "Skin", folder_path = "output")
+results_skin$plot
+
+```
+
+## 4.3 Diff. Abundance Analysis
+
+### Heatmap
+
+```{r}
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/deseq2"
+  if (!dir.exists(folder_path)) {
+    dir.create(folder_path)
+    cat("Folder created successfully!\n")
+  } else {
+    cat("Folder already exists!\n")
+  }
+
+ps_deseq <- ps_clean
+
+```
+
+```{r}
+# ------------------------------------------ Function ----------------------------------------------
+fixed_breaks <- seq(-10, 10, length.out = 201)
+my_colors    <- colorRampPalette(c("#28A197", "white", "#D94886"))(200)
+
+# -----------------------------------------------------------------------------
+# Combined DESeq2 and Heatmap Panel Generator per Tissue
+# -----------------------------------------------------------------------------
+generate_tissue_heatmaps_ref0h <- function(ps_full, tissue_name, 
+                                           timepoints = c("24", "72", "120"),
+                                           ref_timepoint = "0",
+                                           folder_path = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/deseq2") {
+  
+  message("\n================ Processing Tissue: ", tissue_name, " ================")
+  if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
+  
+  # 1. Subset to tissue (including 0h control samples)
+  sam <- data.frame(sample_data(ps_full), stringsAsFactors = FALSE)
+  keep_samples <- (sam$tissue == tissue_name)
+  
+  if (sum(keep_samples) == 0) {
+    warning("No samples found for tissue: ", tissue_name)
+    return(NULL)
+  }
+  
+  ps_sub <- prune_samples(keep_samples, ps_full)
+  ps_sub <- prune_taxa(taxa_sums(ps_sub) > 0, ps_sub)
+  ps_taxa_genus <- aggregate_taxa(ps_sub, level = "Genus")
+  
+  # 2. Build group factors across health, condition, and time
+  sam_df <- data.frame(sample_data(ps_taxa_genus), stringsAsFactors = FALSE)
+  raw_health <- trimws(as.character(sam_df$health_status))
+  raw_cond   <- trimws(as.character(sam_df$experimental_conditions))
+  raw_time   <- gsub("[^0-9]", "", as.character(sam_df$time))
+  
+  health_clean <- ifelse(grepl("non", raw_health, ignore.case = TRUE), "NonInfected", "Infected")
+  cond_clean   <- ifelse(grepl("met", raw_cond, ignore.case = TRUE), "MET", "CTRL")
+  
+  # Create exact group identifier (e.g., NonInfected_CTRL_0)
+  group_vec <- paste(health_clean, cond_clean, raw_time, sep = "_")
+  ref_group <- paste("NonInfected_CTRL", ref_timepoint, sep = "_")
+  
+  if (!ref_group %in% group_vec) {
+    stop("Reference baseline group '", ref_group, "' not found in tissue: ", tissue_name)
+  }
+  
+  # Set reference factor level
+  sam_df$deseq_group <- factor(group_vec)
+  sam_df$deseq_group <- relevel(sam_df$deseq_group, ref = ref_group)
+  
+  # 3. Run DESeq2 once for the entire tissue dataset
+  count_mat <- as(otu_table(ps_taxa_genus), "matrix")
+  if (!taxa_are_rows(ps_taxa_genus)) count_mat <- t(count_mat)
+  storage.mode(count_mat) <- "integer"
+  sam_df <- sam_df[colnames(count_mat), , drop = FALSE]
+  
+  dds <- DESeqDataSetFromMatrix(countData = count_mat, colData = sam_df, design = ~ deseq_group)
+  dds <- DESeq(dds, fitType = "local", quiet = TRUE)
+  
+  all_genera <- rownames(count_mat)
+  tissue_results <- list()
+  grobs_list     <- list()
+  
+  # 4. Generate per-timepoint heatmap objects
+  for (tm in timepoints) {
+    target_cols <- c(
+      paste("NonInfected_CTRL", tm, sep = "_"),
+      paste("NonInfected_MET",  tm, sep = "_"),
+      paste("Infected_CTRL",    tm, sep = "_"),
+      paste("Infected_MET",     tm, sep = "_")
+    )
+    
+    col_labels <- c(
+      paste0("Non-inf CTRL (", tm, "h)"),
+      paste0("Non-inf MET (",  tm, "h)"),
+      paste0("Inf CTRL (",     tm, "h)"),
+      paste0("Inf MET (",      tm, "h)")
+    )
+    
+    # Calculate contrasts vs NonInfected_CTRL_0
+    lfc_list  <- list()
+    padj_list <- list()
+    
+    for (grp in target_cols) {
+      if (grp == ref_group) {
+        lfc_list[[grp]]  <- rep(0, length(all_genera))
+        padj_list[[grp]] <- rep(1, length(all_genera))
+      } else if (grp %in% levels(colData(dds)$deseq_group) && sum(colData(dds)$deseq_group == grp) > 0) {
+        res <- results(dds, contrast = c("deseq_group", grp, ref_group), cooksCutoff = FALSE)
+        lfc_list[[grp]]  <- res$log2FoldChange
+        padj_list[[grp]] <- res$padj
+      } else {
+        lfc_list[[grp]]  <- rep(0, length(all_genera))
+        padj_list[[grp]] <- rep(1, length(all_genera))
+      }
+    }
+    
+    mat_lfc  <- as.matrix(as.data.frame(lfc_list,  row.names = all_genera))
+    mat_padj <- as.matrix(as.data.frame(padj_list, row.names = all_genera))
+    
+    mat_lfc[is.na(mat_lfc)]   <- 0
+    mat_padj[is.na(mat_padj)] <- 1
+    
+    # Filter to genera significant (padj < 0.05) in at least one condition at this timepoint
+    sig_mask <- apply(mat_padj, 1, function(x) any(x < 0.05, na.rm = TRUE))
+    mat_filtered      <- mat_lfc[sig_mask, , drop = FALSE]
+    mat_filtered_padj <- mat_padj[sig_mask, , drop = FALSE]
+    
+    if (nrow(mat_filtered) == 0) {
+      message("No significant genera for ", tissue_name, " at ", tm, "h vs 0h baseline.")
+      next
+    }
+    
+    # Extract Top 30 features by max absolute fold change
+    max_abs_lfc <- apply(mat_filtered, 1, function(x) max(abs(x)))
+    top_rows    <- order(max_abs_lfc, decreasing = TRUE)[1:min(30, nrow(mat_filtered))]
+    
+    mat_top      <- as.matrix(mat_filtered[top_rows, , drop = FALSE])
+    mat_top_padj <- as.matrix(mat_filtered_padj[top_rows, , drop = FALSE])
+    
+    # Format rownames
+    clean_names <- sapply(rownames(mat_top), function(x) {
+      if (grepl("_", x)) {
+        parts <- unlist(strsplit(x, "_"))
+        return(paste(parts[max(1, length(parts) - 3):length(parts)], collapse = "_"))
+      } else { return(x) }
+    })
+    rownames(mat_top)      <- clean_names
+    rownames(mat_top_padj) <- clean_names
+    
+    # Sort by mean fold change
+    sort_order   <- order(rowMeans(mat_top), decreasing = TRUE)
+    mat_top      <- mat_top[sort_order, , drop = FALSE]
+    mat_top_padj <- mat_top_padj[sort_order, , drop = FALSE]
+    colnames(mat_top) <- col_labels
+    
+    n_rows <- nrow(mat_top)
+    cellheight_dynamic   <- if (n_rows <= 10) 20 else if (n_rows <= 20) 16 else 12
+    fontsize_row_dynamic <- if (n_rows <= 10) 12 else if (n_rows <= 20) 10 else 8
+    
+    # Build grob object
+    ph <- pheatmap(
+      mat_top,
+      color          = my_colors,
+      breaks         = fixed_breaks,
+      cluster_rows   = FALSE,
+      cluster_cols   = FALSE,
+      treeheight_row = 0,
+      cellwidth      = 50,
+      cellheight     = cellheight_dynamic,
+      angle_col      = 45,
+      fontsize_col   = 10,
+      fontsize_row   = fontsize_row_dynamic,
+      main           = paste0(tm, "h (vs 0h Control)"),
+      border_color   = "grey60",
+      silent         = TRUE
+    )
+    
+    tissue_results[[paste0("tp_", tm)]] <- list(heatmap = ph, matrix = mat_top, padj = mat_top_padj)
+    grobs_list[[paste0("tp_", tm)]]     <- ph$gtable
+  }
+  
+  if (length(grobs_list) == 0) return(NULL)
+  
+  # 5. Assemble and save combined panel
+  panel_title <- textGrob(paste0("DESeq2 Log2FC vs 0h Non-Infected Control — Tissue: ", tissue_name),
+                          gp = gpar(fontsize = 16, font = 2))
+  
+  combined_panel <- grid.arrange(
+    grobs = grobs_list,
+    ncol  = length(grobs_list),
+    top   = panel_title
+  )
+  
+  out_file <- file.path(folder_path, paste0("heatmap_panel_ref0h_", tissue_name, ".png"))
+  ggsave(out_file, plot = combined_panel, width = 6 * length(grobs_list), height = 10, dpi = 300)
+  message("Saved panel to: ", out_file)
+  
+  tissue_results[["panel"]] <- combined_panel
+  return(tissue_results)
+}  
+ 
+# ------------ execution -----------------
+
+#having non infected control as reference
+tissues <- c("Gills", "Skin")
+
+# Generate objects and panel plots referencing 0h Non-infected Control
+all_tissue_heatmaps <- lapply(tissues, function(t) {
+  generate_tissue_heatmaps_ref0h(
+    ps_full       = ps_deseq, 
+    tissue_name   = t, 
+    timepoints    = c("24", "72", "120"),
+    ref_timepoint = "0" 
+  )
+})
+names(all_tissue_heatmaps) <- tissues
+
+ 
+```
+
+### Volcano plot
+
+```{r}
+deseq_folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/deseq2"
+
+make_volcano_for_tissue <- function(ps_full, tissue_name, 
+                                   timepoints = c("24", "72", "120"),
+                                   ref_timepoint = "0",
+                                   padj_threshold = 0.05,
+                                   lfc_threshold = 4,
+                                   folder_path = deseq_folder_path) {
+  
+  message("\n================ Volcano Plot Processing: ", tissue_name, " ================")
+  if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
+  
+  # 1. Subset phyloseq to tissue and aggregate to Genus
+  sam <- data.frame(sample_data(ps_full), stringsAsFactors = FALSE)
+  keep_samples <- (sam$tissue == tissue_name)
+  if (sum(keep_samples) == 0) {
+    message("No samples found for tissue: ", tissue_name, " — skipping volcano plot.")
+    return(NULL)
+  }
+  
+  ps_sub <- prune_samples(keep_samples, ps_full)
+  ps_sub <- prune_taxa(taxa_sums(ps_sub) > 0, ps_sub)
+  ps_taxa_genus <- aggregate_taxa(ps_sub, level = "Genus")
+  
+  # 2. Build group factors and set 0h Non-infected Control as reference
+  sam_df <- data.frame(sample_data(ps_taxa_genus), stringsAsFactors = FALSE)
+  raw_health <- trimws(as.character(sam_df$health_status))
+  raw_cond   <- trimws(as.character(sam_df$experimental_conditions))
+  raw_time   <- gsub("[^0-9]", "", as.character(sam_df$time))
+  
+  health_clean <- ifelse(grepl("non", raw_health, ignore.case = TRUE), "NonInfected", "Infected")
+  cond_clean   <- ifelse(grepl("met", raw_cond, ignore.case = TRUE), "MET", "CTRL")
+  
+  group_vec <- paste(health_clean, cond_clean, raw_time, sep = "_")
+  ref_group <- paste("NonInfected_CTRL", ref_timepoint, sep = "_")
+  
+  if (!ref_group %in% group_vec) {
+    warning("Reference baseline '", ref_group, "' missing in tissue: ", tissue_name)
+    return(NULL)
+  }
+  
+  sam_df$deseq_group <- factor(group_vec)
+  sam_df$deseq_group <- relevel(sam_df$deseq_group, ref = ref_group)
+  
+  # 3. Run DESeq2 model
+  count_mat <- as(otu_table(ps_taxa_genus), "matrix")
+  if (!taxa_are_rows(ps_taxa_genus)) count_mat <- t(count_mat)
+  storage.mode(count_mat) <- "integer"
+  sam_df <- sam_df[colnames(count_mat), , drop = FALSE]
+  
+  dds <- DESeqDataSetFromMatrix(countData = count_mat, colData = sam_df, design = ~ deseq_group)
+  dds <- DESeq(dds, fitType = "local", quiet = TRUE)
+  
+  # 4. Extract contrasts for target timepoints and conditions
+  target_conditions <- c("NonInfected_CTRL", "NonInfected_MET", "Infected_CTRL", "Infected_MET")
+  all_results_list <- list()
+  contrast_levels  <- c()
+  
+  for (tm in timepoints) {
+    for (cond in target_conditions) {
+      grp_name <- paste(cond, tm, sep = "_")
+      if (grp_name == ref_group) next  # Skip baseline vs itself
+      
+      if (grp_name %in% levels(colData(dds)$deseq_group) && sum(colData(dds)$deseq_group == grp_name) > 0) {
+        res <- results(dds, contrast = c("deseq_group", grp_name, ref_group), cooksCutoff = FALSE)
+        res_df <- as.data.frame(res)
+        res_df$Genus <- rownames(res_df)
+        
+        # Format clean contrast label for facets
+        cond_label <- gsub("NonInfected", "Non-inf", cond)
+        cond_label <- gsub("Infected", "Inf", cond_label)
+        cond_label <- gsub("_", " ", cond_label)
+        contrast_title <- paste0(cond_label, " (", tm, "h)")
+        
+        res_df$contrast <- contrast_title
+        contrast_levels <- c(contrast_levels, contrast_title)
+        all_results_list[[grp_name]] <- res_df
+      }
+    }
+  }
+  
+  volcano_data <- do.call(rbind, all_results_list)
+  volcano_data <- volcano_data[!is.na(volcano_data$padj), ]
+  
+  # 5. Categorize significance for color mapping
+  volcano_data$Expression <- "Not Significant"
+  volcano_data$Expression[volcano_data$log2FoldChange >= lfc_threshold & volcano_data$padj < padj_threshold] <- "Up"
+  volcano_data$Expression[volcano_data$log2FoldChange <= -lfc_threshold & volcano_data$padj < padj_threshold] <- "Down"
+  volcano_data$Expression <- factor(volcano_data$Expression, levels = c("Up", "Down", "Not Significant"))
+  
+  # Clean taxonomy names
+  volcano_data$Clean_Genus <- sapply(volcano_data$Genus, function(x) {
+    if (grepl("_", x)) {
+      parts <- unlist(strsplit(x, "_"))
+      return(paste(parts[max(1, length(parts) - 3):length(parts)], collapse = "_"))
+    } else { return(x) }
+  })
+  
+  volcano_data$contrast <- factor(volcano_data$contrast, levels = contrast_levels)
+  
+  # Select top 5 significant features per contrast to label
+  top_labels <- volcano_data %>%
+    filter(Expression != "Not Significant") %>%
+    group_by(contrast) %>%
+    slice_min(padj, n = 5, with_ties = FALSE)
+  
+  # 6. Build Volcano Plot Panel
+  p_volcano <- ggplot(volcano_data, aes(x = log2FoldChange, y = -log10(padj), color = Expression)) +
+    geom_point(alpha = 0.7, size = 1.5) +
+    scale_color_manual(values = c("Up" = "#D94886", "Down" = "#28A197", "Not Significant" = "grey80")) +
+    scale_x_continuous(
+      limits = c(-lfc_limit, lfc_limit),
+      oob = scales::oob_squish,
+      breaks = seq(-lfc_limit, lfc_limit, by = 2)
+    ) +
+    geom_vline(xintercept = c(-lfc_threshold, lfc_threshold), col = "black", linetype = "dashed", alpha = 0.4) +
+    geom_hline(yintercept = -log10(padj_threshold), col = "black", linetype = "dashed", alpha = 0.4) +
+    geom_text_repel(data = top_labels, aes(label = Clean_Genus), size = 3.2, show.legend = FALSE, max.overlaps = 20, color = "black") +
+    theme_minimal() +
+    labs(
+      title = paste0("Volcano Plots: Differential Abundance vs 0h Control — Tissue: ", tissue_name),
+      x = "log2 Fold Change",
+      y = "-log10(Adjusted P-value)",
+      color = "Status (vs 0h Control)"
+    ) +
+    facet_wrap(~ contrast, ncol = 3) +
+    theme(
+      legend.position = "bottom",
+      strip.text = element_text(size = 11, face = "bold"),
+      plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+      panel.grid.minor = element_blank()
+    )
+  
+  # Save to disk
+  out_file <- file.path(folder_path, paste0("volcano_plots_ref0h_", gsub(" ", "_", tissue_name), ".png"))
+  ggsave(out_file, p_volcano, width = 14, height = 10, dpi = 300)
+  message("Saved volcano plot panel to: ", out_file)
+  
+  return(p_volcano)
+}
+
+# execution
+
+tissues <- c("Gills", "Skin")
+# Runs cleanly using default padj_threshold = 0.05 and lfc_threshold = 1
+volcano_plots <- lapply(tissues, function(t) {
+  make_volcano_for_tissue(
+    ps_full       = ps_deseq, 
+    tissue_name   = t, 
+    timepoints    = c("24", "72", "120"),
+    ref_timepoint = "0"
+  )
+})
+names(volcano_plots) <- tissues
+```
+
