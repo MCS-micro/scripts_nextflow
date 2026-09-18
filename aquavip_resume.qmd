@@ -1,0 +1,1049 @@
+
+#Settings
+```{r}
+getwd()
+save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/aquavip.RData")
+load(file = "aquavip.RData")
+```
+
+
+#Packages
+```{r}
+if (!requireNamespace("tidyverse", quietly = TRUE)) install.packages("tidyverse")
+library(tidyverse)
+if (!requireNamespace("patchwork", quietly = TRUE)) install.packages("patchwork")
+library(patchwork)
+install.packages("scales")
+library(scales)
+install.packages("dplyr"); library(dplyr)
+install.packages("tidyr"); library(tidyr)
+```
+
+#Krona
+
+```{r}
+#NEED TO INSTALL KRONA
+#On mac terminal: 
+# command-line: conda install -c bioconda krona 
+# command-line: ktUpdateTaxonomy.sh
+
+kraken_data <- read_tsv("kraken2_db2.tsv", comment = "#")
+raw_sample_cols <- colnames(kraken_data)[2:ncol(kraken_data)]
+clean_sample_names <- str_remove(raw_sample_cols, "_db2\\.kraken2.*")
+
+kraken_data <- kraken_data %>% filter(taxonomy_id != 0)
+
+#Write magnitude+taxid file per sample
+dir.create("krona_inputs", showWarnings = FALSE)
+
+sample_files <- map2_chr(raw_sample_cols, clean_sample_names, function(col, name) {
+  df <- kraken_data %>%
+    select(magnitude = all_of(col), taxonomy_id) %>%
+    filter(magnitude > 0)          # per-sample zero filtering, not global
+  
+  fpath <- file.path("krona_inputs", paste0(name, ".krona.txt"))
+  write_tsv(df, fpath, col_names = FALSE)
+  fpath
+})
+
+#Build one argument per sample: "path,SampleName"
+sample_args <- paste0(shQuote(sample_files), ",", shQuote(clean_sample_names))
+# (shQuote each piece separately so names with spaces/special chars are safe)
+
+kt_path <- "/opt/miniconda3/bin/ktImportTaxonomy"
+output_html <- "combined_krona_plot.html"
+
+system_cmd <- paste0(
+  kt_path, " -m 1 -t 2 ",
+  paste(sample_args, collapse = " "),
+  " -o ", output_html
+)
+
+cat("Generating multi-sample Krona plot...\n")
+system_status <- system(system_cmd)
+
+if (system_status == 0) {
+  cat("Success! View your 36-sample Krona report at:\n", file.path(getwd(), output_html), "\n")
+  browseURL(output_html)
+} else {
+  cat("Error: Command failed.\n")
+}
+```
+
+#Host removal number of reads
+
+```{r}
+# Read the stats table
+gen_stats <- read_tsv("multiqc_general_stats.txt")
+bt2_stats <- read_tsv("multiqc_bowtie2.txt")
+cat("Columns found in multiqc_bowtie2.txt:\n")
+print(colnames(bt2_stats))
+
+#total_reads_col  <- "fastp-filtering_result_passed_filter_reads"
+#host_aligned_col <- "bowtie2-overall_alignment_rate"
+
+# Process host data
+#host_filtering_summary <- gen_stats %>%
+  #select(Sample, 
+  #       Total_Seqs = all_of(total_reads_col), 
+  #       Host_Alignment_Pct = all_of(host_aligned_col)) %>%
+  # Filter out raw read splits (keep only the combined entries that went into Bowtie2)
+  #filter(!str_detect(Sample, "_raw_")) %>%
+  # Ensure counts and percentages are properly handled as numeric values
+ # mutate(
+  #  Total_Seqs = as.numeric(Total_Seqs),
+  #  Host_Alignment_Pct = as.numeric(Host_Alignment_Pct),
+    # Calculate exact reads
+   # Host_Reads = Total_Seqs * (Host_Alignment_Pct / 100),
+   # Microbial_Reads_Passed = Total_Seqs - Host_Reads
+#  ) %>%
+  #drop_na(Total_Seqs)
+
+# Print the beautifully working table directly to your console!
+#cat("\n--- READS FILTERING SUMMARY TABLE ---\n")
+#print(host_filtering_summary %>% 
+ #       select(Sample, Total_Seqs, Host_Alignment_Pct, Microbial_Reads_Passed) %>%
+  #      as.data.frame(), 
+  #    row.names = FALSE)
+#cat("-------------------------------------\n\n")
+
+# Format for the stacked barplot
+#host_long <- host_filtering_summary %>%
+#  select(Sample, Host_Reads, Microbial_Reads_Passed) %>%
+ # pivot_longer(cols = -Sample, names_to = "Filter_Status", values_to = "Count") %>%
+ # mutate(Filter_Status = if_else(Filter_Status == "Host_Reads", "Host DNA (Filtered)", "Microbial DNA (Passed)"))
+
+
+
+# 1. Identify columns safely
+align_rate_col <- grep("overall_alignment_rate", colnames(bt2_stats), value = TRUE, ignore.case = TRUE)[1]
+
+if ("total_reads" %in% colnames(bt2_stats)) {
+  total_col <- "total_reads"
+} else {
+  total_col <- grep("_total$|reads_total", colnames(bt2_stats), value = TRUE, ignore.case = TRUE)[1]
+}
+
+if (is.na(align_rate_col)) stop("No alignment rate column found.")
+if (is.na(total_col)) stop("No total-reads column found.")
+
+# 2. Build summary table
+host_filtering_summary <- bt2_stats %>%
+  mutate(Total_Reads = as.numeric(.data[[total_col]])) %>%
+  select(Sample, Total_Reads, Host_Alignment_Pct = all_of(align_rate_col)) %>%
+  drop_na(Total_Reads) %>%
+  mutate(
+    Host_Alignment_Pct = as.numeric(str_replace(as.character(Host_Alignment_Pct), "%", "")),
+    Host_Reads_raw = Total_Reads * (Host_Alignment_Pct / 100)
+  ) %>%
+  group_by(Sample) %>%
+  summarise(
+    Total_Reads = sum(Total_Reads),
+    Host_Reads  = sum(Host_Reads_raw),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Microbial_Reads_Passed = Total_Reads - Host_Reads,
+    Host_Alignment_Pct = 100 * Host_Reads / Total_Reads
+  )
+host_filtering_summary <- host_filtering_summary %>%
+  mutate(Sample = sub("_.*", "", Sample))
+
+# 3. Format for stacked barplot
+host_long <- host_filtering_summary %>%
+  select(Sample, Host_Reads, Microbial_Reads_Passed) %>%
+  pivot_longer(cols = -Sample, names_to = "Filter_Status", values_to = "Count") %>%
+  mutate(Filter_Status = if_else(Filter_Status == "Host_Reads", "Host DNA (Filtered)", "Remained DNA (Passed)"))
+
+# 4. Generate the Stacked Barplot
+h3 <- ggplot(host_long, aes(x = Sample, y = Count, fill = Filter_Status)) +
+  geom_bar(stat = "identity", position = "stack", width = 0.7) +
+  
+  # Format Y-axis to millions of reads (e.g., 10M, 20M)
+  scale_y_continuous(labels = label_number(scale = 1e-6, suffix = "M")) +
+  
+  # Use your custom color palette
+  scale_fill_manual(values = c("Host DNA (Filtered)" = "grey", "Remained DNA (Passed)" = "#377EB8")) +
+  
+  # Labs and themes
+  labs(
+    title = "Host Depletion / Reads Filtering Summary",
+    x = "Sample ID",
+    y = "Read Count (Millions)",
+    fill = "Read Fate"
+  ) +
+  theme_bw(base_size = 14) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1),
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold", hjust = 0.5)
+  )
+h3
+ggsave(
+  filename = "host_depletion.tiff", 
+  plot = h3,
+  device = "tiff",
+  width = 8,              # Width of the output image in inches
+  height = 6,             # Height of the output image in inches
+  dpi = 300,              # Resolution (300 DPI is standard for publication)
+  compression = "lzw"     # LZW compression prevents massive file sizes
+)
+
+# 5.Percentages
+
+h4 <- ggplot(host_long, aes(x = Sample, y = Count, fill = Filter_Status)) +
+  # position = "fill" automatically standardizes each bar to 100% (0 to 1)
+  geom_bar(stat = "identity", position = "fill", width = 0.7) +
+  
+  # Format the Y-axis to show percentages (e.g., 25%, 50%) instead of 0.25, 0.50
+  scale_y_continuous(labels = scales::percent) +
+  
+  scale_fill_manual(values = c("Host DNA (Filtered)" = "grey", "Remained DNA (Passed)" = "#377EB8")) +
+  theme_minimal() +
+  labs(
+    title = "Host Depletion / Reads Filtering Summary",
+    x = "Sample ID",
+    y = "Percentage of Total Reads",
+    fill = "Read Fate"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1),
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold", hjust = 0.5)
+  )
+
+ggsave(
+  filename = "host_depletion_percentages.tiff", 
+  plot = h4,
+  device = "tiff",
+  width = 8,              
+  height = 6,             
+  dpi = 300,             
+  compression = "lzw"     
+)
+
+```
+
+##circular plot
+```{r}
+
+cat("Reading top species file for Kraken2 distribution...\n")
+
+# Use the pre-computed top-n species distribution file from MultiQC
+kraken_species <- read_tsv("kraken-top-n-plot_Species.txt")
+
+# Convert to long format for ggplot
+kraken_long <- kraken_species %>%
+  pivot_longer(cols = -Sample, names_to = "Species", values_to = "Reads") %>%
+  # Filter out 0 reads to keep things clean
+  filter(Reads > 0)
+# 1. Filter out unclassified reads, then reorder the Species factor
+kraken_ordered <- kraken_long %>%
+  # Remove unclassified rows (adjust string if it's named exactly differently)
+  filter(!str_detect(Species, "(?i)unclassified")) %>% 
+  
+  # Calculate total reads per species for the remaining data
+  group_by(Species) %>%
+  mutate(Total_Species_Reads = sum(Reads, na.rm = TRUE)) %>%
+  ungroup() %>%
+  
+  # Arrange from fewest reads to most reads (center to outside)
+  arrange(Total_Species_Reads) %>%
+  mutate(Species = fct_inorder(Species))
+kraken_ordered$Sample <- sub("_db2$", "", kraken_ordered$Sample)
+# 2. Generate the circular plot
+plot_kraken <- ggplot(kraken_ordered, aes(x = Sample, y = Reads, fill = Species)) +
+  geom_bar(stat = "identity", position = "stack", width = 0.6) +
+  coord_polar(theta = "x") + 
+  scale_y_continuous(labels = scales::label_comma()) +
+  scale_fill_brewer(palette = "Set3") + 
+  labs(
+    title = "B. Kraken2 Top Assigned Species Distribution",
+    x = "",              
+    y = "Assigned Reads",
+    fill = "Species Taxa"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(size = 10, face = "bold"),
+    plot.title = element_text(face = "bold", hjust = 0.5)
+  )
+
+print(plot_kraken)
+
+```
+
+
+##pie chart
+
+```{r}
+kraken_pie_data <- kraken_long %>%
+  # Remove unclassified reads
+  filter(!str_detect(Species, "(?i)unclassified")) %>%
+  
+  # Group by species to get the average abundance across all samples
+  group_by(Species) %>%
+  summarise(Mean_Reads = mean(Reads, na.rm = TRUE), .groups = "drop") %>%
+  
+  # Convert the mean reads into percentages
+  mutate(Percentage = (Mean_Reads / sum(Mean_Reads)) * 100) %>%
+  
+  # Sort from largest to smallest percentage for a clean pie chart layout
+  arrange(desc(Percentage)) %>%
+  
+  # Create a clean label combining the species name and its percentage for the legend
+  mutate(Legend_Label = paste0(Species, " (", round(Percentage, 1), "%)")) %>%
+  mutate(Legend_Label = fct_inorder(Legend_Label))
+
+
+# 1. Ensure data is structured properly for the poster
+kraken_poster_pie <- kraken_pie_data %>%
+  # Truncate species names if they are too long (keeps the legend clean from a distance)
+  mutate(Species_Clean = if_else(nchar(as.character(Species)) > 25, 
+                                 paste0(substr(Species, 1, 22), "..."), 
+                                 as.character(Species))) %>%
+  # Create a high-contrast label combining taxa name and percentage
+  mutate(Legend_Label = paste0(Species_Clean, " (", sprintf("%.1f", Percentage), "%)")) %>%
+  mutate(Legend_Label = fct_inorder(Legend_Label))
+
+# 2. Build the high-aesthetic poster pie chart
+plot_kraken_pie_poster <- ggplot(kraken_poster_pie, aes(x = "", y = Percentage, fill = Legend_Label)) +
+  # size = 0.8 adds a solid white separator line between slices for high contrast
+  geom_bar(stat = "identity", width = 1, color = "white", size = 0.8) + 
+  coord_polar(theta = "y", start = 0) +
+  
+  # A polished, professional categorical palette (10 distinct colors max)
+  paletteer::scale_fill_paletteer_d("ggthemes::Classic_10") + 
+  
+  labs(
+    title = "Average Taxonomic Abundance",
+    subtitle = "Relative percentage distribution across all sequenced samples",
+    fill = "Identified Species Taxa"
+  ) +
+  
+  # theme_void strips background grids, labels, and ticks for maximum visual clarity
+  theme_void(base_size = 16) + 
+  theme(
+    # Titles sized specifically to stand out on a large printed board
+    plot.title = element_text(face = "bold", size = 26, hjust = 0.5, margin = margin(t = 10, b = 5)),
+    plot.subtitle = element_text(size = 16, color = "gray30", hjust = 0.5, margin = margin(b = 25)),
+    
+    # Legend formatting for immediate readability at a distance
+    legend.position = "right",
+    legend.text = element_text(size = 14, margin = margin(t = 4, b = 4)),
+    legend.title = element_text(face = "bold", size = 16, margin = margin(b = 10)),
+    
+    # Pad edges so the poster borders don't truncate text
+    plot.margin = margin(20, 20, 20, 20)
+  )
+
+# Display the high-res visualization
+print(plot_kraken_pie_poster)
+
+# 3. Save as a standalone high-res TIFF (perfect for adding to an overall poster canvas)
+ggsave(
+  filename = "Kraken2_Taxonomic_Pie_Poster.tiff", 
+  plot = plot_kraken_pie_poster,
+  device = "tiff",
+  width = 9,               # Balanced dimensions for a single figure block
+  height = 7, 
+  dpi = 300,               
+  compression = "lzw"
+)
+```
+
+##donut plot
+
+```{r}
+# 1. Build the updated Donut Plot with tighter title margin
+plot_kraken_donut <- ggplot(kraken_pie_data, aes(x = 2, y = Percentage, fill = Legend_Label)) +
+  geom_bar(stat = "identity", width = 1, color = "white", size = 0.6) + 
+  coord_polar(theta = "y", start = 0) +
+  xlim(0.5, 2.5) +
+  scale_fill_brewer(palette = "Set3") + 
+  labs(
+    title = "Average Taxonomic Distribution Across All Samples",
+    fill = "Species Taxa (%)",
+    x = NULL, y = NULL
+  ) +
+  theme_void() + 
+  theme(
+    # Changed b = 15 to b = -20 to decrease height and pull title closer
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 14, margin = margin(b = -20)),
+    legend.position = "right",
+    legend.text = element_text(size = 11),
+    legend.title = element_text(face = "bold", size = 12),
+    # Prepares the underlying panel/plot backgrounds to allow transparency
+    panel.background = element_blank(),
+    plot.background = element_blank()
+  )
+
+print(plot_kraken_donut)
+
+# ==========================================
+# 2. Save Form 1: With White Background
+# ==========================================
+ggsave(
+  filename = "kraken_donut_white_bg.tiff", 
+  plot = plot_kraken_donut,
+  device = "tiff",
+  width = 8, height = 6, dpi = 300,
+  compression = "lzw",
+  bg = "white" # Forces a solid white background
+)
+
+# ==========================================
+# 3. Save Form 2: Without Background (Transparent)
+# ==========================================
+ggsave(
+  filename = "kraken_donut_transparent_bg.tiff", 
+  plot = plot_kraken_donut,
+  device = "tiff",
+  width = 8, height = 6, dpi = 300,
+  compression = "lzw",
+  bg = "transparent" # Keeps the canvas entirely transparent
+)
+```
+
+#Bar plot host dna + microbial DNA
+
+```{r}
+# ==============================================================================
+# 2. LOAD & PROCESS BOWTIE2 DATA (Host Reads)
+# ==============================================================================
+if (file.exists("multiqc_bowtie2.txt")) {
+  bowtie_df <- read.delim("multiqc_bowtie2.txt", sep="\t", row.names=1, check.names=FALSE)
+  
+  # Determine how to calculate Host Mapped reads depending on Single-End vs Paired-End column names
+  if ("paired_aligned_one" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- (bowtie_df$paired_aligned_one + bowtie_df$paired_aligned_multi) * 2
+  } else if ("aligned_exactly_once" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- bowtie_df$aligned_exactly_once + bowtie_df$aligned_greater_than_one
+  } else {
+    total_col <- grep("total", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    unaligned_col <- grep("not_aligned|unaligned", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    bowtie_df$Host_Reads <- bowtie_df[[total_col]] - bowtie_df[[unaligned_col]]
+  }
+  
+  # Calculate average host reads across all samples
+  avg_host_reads <- mean(bowtie_df$Host_Reads, na.rm = TRUE)
+  
+} else {
+  stop("Could not find 'multiqc_bowtie2.txt'. Make sure you are in the multiqc_data directory.")
+}
+
+
+# ==============================================================================
+# 3. LOAD & PROCESS KRAKEN2 DATA
+# ==============================================================================
+kraken_file <- "kraken-top-n-plot_Species.txt"
+
+if (file.exists(kraken_file)) {
+  kraken_df <- read.delim(kraken_file, sep="\t", row.names=1, check.names=FALSE)
+  
+  # Calculate the average values across all sample rows for every taxon column
+  avg_kraken <- colMeans(kraken_df, na.rm = TRUE)
+  
+} else {
+  stop(paste("Could not find", kraken_file))
+}
+
+
+# ==============================================================================
+# 4. COMBINE, FILTER, AND SHAPE DATA FOR PLOTTING
+# ==============================================================================
+# Create a named vector for Host data
+host_vector <- c("Rainbow Trout (Host)" = avg_host_reads)
+
+# Combine Host vector and Kraken vector
+combined_vector <- c(host_vector, avg_kraken)
+
+# Convert vector to a tidy dataframe
+plot_df <- data.frame(
+  Taxon = names(combined_vector),
+  Average_Reads = as.numeric(combined_vector)
+)
+
+# --- FILTER STEP: Remove Unclassified Taxa ---
+plot_df <- plot_df %>% 
+  filter(!grepl("unclassified", Taxon, ignore.case = TRUE)) %>%
+  arrange(desc(Average_Reads))
+
+# Establish factor levels so the stacked segments display in order
+plot_df$Taxon <- factor(plot_df$Taxon, levels = plot_df$Taxon)
+
+
+# ==============================================================================
+# 5. GENERATE THE VISUALIZATION (Single Stacked Bar without Unclassified)
+# ==============================================================================
+p <- ggplot(plot_df, aes(x = "Average Sample Profile", y = Average_Reads, fill = Taxon)) +
+  geom_col(width = 0.4, color = "white", linewidth = 0.2) + 
+  scale_fill_viridis_d(option = "turbo") + 
+  scale_y_continuous(labels = comma) +     
+  labs(
+    title = "Average Read Composition (Classified Taxa Only)",
+    subtitle = "Stacked proportions of Rainbow Trout (Host) and identified Kraken2 hits",
+    x = "",
+    y = "Average Number of Reads",
+    fill = "Taxon / Category"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    axis.text.x = element_text(face = "bold", size = 12),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "right"
+  )
+
+# Display the plot
+print(p)
+
+# Save the plot image
+ggsave("host_vs_kraken_stacked_bar_filtered.png", plot = p, width = 7, height = 7, dpi = 300)
+cat("Plot successfully saved as 'host_vs_kraken_stacked_bar_filtered.png'\n")
+```
+
+##two plots funnel
+
+```{r}
+# ==============================================================================
+# 1. LOAD REQUIRED LIBRARIES
+# ==============================================================================
+# If needed: install.packages(c("dplyr", "ggplot2", "scales", "patchwork"))
+library(dplyr)
+library(ggplot2)
+library(scales)
+library(patchwork)
+
+# ==============================================================================
+# 2. LOAD & PROCESS BOWTIE2 DATA (Host Reads)
+# ==============================================================================
+if (file.exists("multiqc_bowtie2.txt")) {
+  bowtie_df <- read.delim("multiqc_bowtie2.txt", sep = "\t", row.names = 1, check.names = FALSE)
+
+  if ("paired_aligned_one" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- (bowtie_df$paired_aligned_one + bowtie_df$paired_aligned_multi) * 2
+  } else if ("aligned_exactly_once" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- bowtie_df$aligned_exactly_once + bowtie_df$aligned_greater_than_one
+  } else {
+    total_col     <- grep("total", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    unaligned_col <- grep("not_aligned|unaligned", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    bowtie_df$Host_Reads <- bowtie_df[[total_col]] - bowtie_df[[unaligned_col]]
+  }
+  avg_host_reads <- mean(bowtie_df$Host_Reads, na.rm = TRUE)
+} else {
+  stop("Could not find 'multiqc_bowtie2.txt'.")
+}
+
+# ==============================================================================
+# 3. LOAD & PROCESS KRAKEN2 DATA
+# ==============================================================================
+kraken_file <- "kraken-top-n-plot_Species.txt"
+
+if (file.exists(kraken_file)) {
+  kraken_df  <- read.delim(kraken_file, sep = "\t", row.names = 1, check.names = FALSE)
+  avg_kraken <- colMeans(kraken_df, na.rm = TRUE)
+} else {
+  stop(paste("Could not find", kraken_file))
+}
+
+# ==============================================================================
+# 4. PREPARE TAXON-LEVEL DATA
+#    Drops "unclassified" and "Homo sapiens" (handling/lab contamination, not a
+#    true microbial taxon). Adjust the regex below if your Kraken report
+#    labels human reads differently (e.g. includes a taxonomy ID suffix).
+# ==============================================================================
+kraken_clean <- data.frame(
+  Taxon         = names(avg_kraken),
+  Average_Reads = as.numeric(avg_kraken)
+) %>%
+  filter(!grepl("unclassified", Taxon, ignore.case = TRUE)) %>%
+  filter(!grepl("^Homo[ _]sapiens$", Taxon, ignore.case = TRUE)) %>%
+  arrange(Average_Reads)  # low to high, for horizontal layout
+
+kraken_clean$Taxon <- factor(kraken_clean$Taxon, levels = kraken_clean$Taxon)
+
+total_microbial_reads <- sum(kraken_clean$Average_Reads)
+total_reads            <- avg_host_reads + total_microbial_reads
+
+# ==============================================================================
+# 5. PANEL 1 — SINGLE STACKED BAR (Microbial at bottom, Host on top)
+# ==============================================================================
+overview_df <- data.frame(
+  Sample   = "Average",
+  Category = factor(c("Host", "Microbial"), levels = c("Host", "Microbial")),
+  Reads    = c(avg_host_reads, total_microbial_reads)
+)
+# Factor level order above controls stack order: first level draws on top,
+# so "Microbial" (last level) now sits at the bottom, running from 0 up to
+# total_microbial_reads, with "Host" stacked above it up to total_reads.
+
+overview_df$Label <- ifelse(
+  overview_df$Category == "Microbial",
+  comma(round(overview_df$Reads)),
+  ""
+)
+
+p_bar <- ggplot(overview_df, aes(x = Sample, y = Reads, fill = Category)) +
+  geom_col(width = 0.5, color = "white", linewidth = 0.6) +
+  geom_text(aes(label = Label), position = position_stack(vjust = 0.5),
+            color = "white", fontface = "bold", size = 3.5) +
+  scale_fill_manual(values = c("Host" = "#355C7D", "Microbial" = "#F8B195"),
+                     breaks = c("Host", "Microbial")) +
+  scale_y_continuous(labels = comma) +
+  labs(x = NULL, y = "Average Reads", fill = NULL, title = "Read Composition") +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor   = element_blank(),
+    legend.position     = "bottom",
+    plot.margin          = margin(5, 5, 5, 5)
+  )
+
+# ==============================================================================
+# 6. PANEL 2 — FUNNEL CONNECTOR
+#    Stylistic, not data-driven: the right edge
+#    always spans the full panel height (the zoom shows every taxon
+#    regardless of magnitude); the left edge tracks the actual position of
+#    the Microbial segment using ggplot's default 5% continuous-axis
+#    expansion. If you change the bar's y-scale expansion, update
+#    expand_mult to match.
+# ==============================================================================
+expand_mult <- 0.05
+frac_pos <- function(value, max_value, expand = expand_mult) {
+  (value + expand * max_value) / (max_value * (1 + 2 * expand))
+}
+
+bottom_frac <- frac_pos(0,                     total_reads)  # base of bar (base of Microbial segment)
+top_frac    <- frac_pos(total_microbial_reads, total_reads)  # top of Microbial segment
+
+funnel_df <- data.frame(
+  x = c(0, 0, 1, 1),
+  y = c(bottom_frac, top_frac, 1, 0)
+)
+
+p_funnel <- ggplot(funnel_df, aes(x, y)) +
+  geom_polygon(fill = "#F8B195", alpha = 0.25) +
+  geom_line(data = data.frame(x = c(0, 1), y = c(top_frac, 1)),
+            color = "grey50", linetype = "dashed") +
+  geom_line(data = data.frame(x = c(0, 1), y = c(bottom_frac, 0)),
+            color = "grey50", linetype = "dashed") +
+  scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  theme_void() +
+  theme(plot.margin = margin(5, 0, 5, 0))
+
+# ==============================================================================
+# 7. PANEL 3 — ZOOM: PER-SPECIES BREAKDOWN (log10, Homo sapiens excluded)
+# ==============================================================================
+p_zoom <- ggplot(kraken_clean, aes(x = Average_Reads, y = Taxon, fill = Average_Reads)) +
+  geom_col(show.legend = FALSE) +
+  scale_x_continuous(
+    trans  = "log10",
+    labels = comma,
+    breaks = scales::breaks_log(base = 10)  # adapts to actual data range, won't cap at 1e5
+  ) +
+  scale_fill_viridis_c(option = "plasma", trans = "log10") +
+  labs(
+    x     = "Average Reads per Sample (Log10)",
+    y     = "Identified Species",
+    #title = "Microbial Taxa (Homo sapiens excluded)"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    axis.text.y       = element_text(size = 9, face = "italic"),
+    panel.grid.minor  = element_blank(),
+    plot.margin        = margin(5, 5, 5, 5)
+  )
+
+# ==============================================================================
+# 8. COMBINE & SAVE
+#    ncol = 3 forces a single row (patchwork defaults to a near-square grid
+#    for 3 plots otherwise, which would break the layout).
+# ==============================================================================
+combined_plot <- p_bar + p_funnel + p_zoom +
+  plot_layout(ncol = 3, widths = c(1, 0.6, 3)) +
+  plot_annotation(
+    title    = "Host vs. Microbial Read Composition, Zoomed to Low-Abundance Taxa",
+    subtitle = "Left: total composition. Funnel: Microbial slice expanded. Right: per-species breakdown (log10), Homo sapiens removed.",
+    theme    = theme(plot.title = element_text(face = "bold", size = 14))
+  )
+
+print(combined_plot)
+
+ggsave("host_microbial_vertical.png", combined_plot, width = 12, height = 7, dpi = 300)
+```
+
+###horizontally
+
+```{r}
+# ==============================================================================
+# 1. LOAD REQUIRED LIBRARIES
+# ==============================================================================
+# If needed: install.packages(c("dplyr", "ggplot2", "scales", "patchwork"))
+library(dplyr)
+library(ggplot2)
+library(scales)
+library(patchwork)
+
+# ==============================================================================
+# 2. LOAD & PROCESS BOWTIE2 DATA (Host Reads)
+# ==============================================================================
+if (file.exists("multiqc_bowtie2.txt")) {
+  bowtie_df <- read.delim("multiqc_bowtie2.txt", sep = "\t", row.names = 1, check.names = FALSE)
+
+  if ("paired_aligned_one" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- (bowtie_df$paired_aligned_one + bowtie_df$paired_aligned_multi) * 2
+  } else if ("aligned_exactly_once" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- bowtie_df$aligned_exactly_once + bowtie_df$aligned_greater_than_one
+  } else {
+    total_col     <- grep("total", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    unaligned_col <- grep("not_aligned|unaligned", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    bowtie_df$Host_Reads <- bowtie_df[[total_col]] - bowtie_df[[unaligned_col]]
+  }
+  avg_host_reads <- mean(bowtie_df$Host_Reads, na.rm = TRUE)
+} else {
+  stop("Could not find 'multiqc_bowtie2.txt'.")
+}
+
+# ==============================================================================
+# 3. LOAD & PROCESS KRAKEN2 DATA
+# ==============================================================================
+kraken_file <- "kraken-top-n-plot_Species.txt"
+
+if (file.exists(kraken_file)) {
+  kraken_df  <- read.delim(kraken_file, sep = "\t", row.names = 1, check.names = FALSE)
+  avg_kraken <- colMeans(kraken_df, na.rm = TRUE)
+} else {
+  stop(paste("Could not find", kraken_file))
+}
+
+# ==============================================================================
+# 4. PREPARE TAXON-LEVEL DATA
+#    Drops "unclassified" and "Homo sapiens" (handling/lab contamination, not a
+#    true microbial taxon). Adjust the regex below if your Kraken report
+#    labels human reads differently (e.g. includes a taxonomy ID suffix).
+# ==============================================================================
+kraken_clean <- data.frame(
+  Taxon         = names(avg_kraken),
+  Average_Reads = as.numeric(avg_kraken)
+) %>%
+  filter(!grepl("unclassified", Taxon, ignore.case = TRUE)) %>%
+  filter(!grepl("^Homo[ _]sapiens$", Taxon, ignore.case = TRUE)) %>%
+  arrange(Average_Reads)  # low to high, for horizontal layout
+
+kraken_clean$Taxon <- factor(kraken_clean$Taxon, levels = kraken_clean$Taxon)
+
+total_microbial_reads <- sum(kraken_clean$Average_Reads)
+total_reads            <- avg_host_reads + total_microbial_reads
+
+# ==============================================================================
+# 5. PANEL 1 — SINGLE STACKED BAR (Microbial at bottom, Host on top)
+# ==============================================================================
+overview_df <- data.frame(
+  Sample   = "Average",
+  Category = factor(c("Host", "Microbial"), levels = c("Host", "Microbial")),
+  Reads    = c(avg_host_reads, total_microbial_reads)
+)
+# Factor level order above controls stack order: first level draws on top,
+# so "Microbial" (last level) now sits at the bottom, running from 0 up to
+# total_microbial_reads, with "Host" stacked above it up to total_reads.
+
+overview_df$Label <- ifelse(
+  overview_df$Category == "Microbial",
+  label_number(scale_cut = cut_short_scale())(overview_df$Reads),
+  ""
+)
+
+p_bar <- ggplot(overview_df, aes(x = Sample, y = Reads, fill = Category)) +
+  geom_col(width = 0.5, color = "white", linewidth = 0.6) +
+  geom_text(aes(label = Label), position = position_stack(vjust = 0.5),
+            color = "white", fontface = "bold", size = 3.5) +
+  scale_fill_manual(values = c("Host" = "#355C7D", "Microbial" = "#F8B195"),
+                     breaks = c("Host", "Microbial")) +
+  scale_y_continuous(labels = label_number(scale_cut = cut_short_scale())) +
+  coord_flip() +
+  labs(x = NULL, y = "Average Reads", fill = NULL, title = "Read Composition") +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor   = element_blank(),
+    legend.position     = "bottom",
+    plot.margin          = margin(5, 5, 0, 5)
+  )
+
+# ==============================================================================
+# 6. PANEL 2 — FUNNEL CONNECTOR
+#    A trapezoid linking the "Microbial" slice of the bar above to the zoom
+#    panel below. The bar is now horizontal, so the funnel narrows at the
+#    TOP to match the Microbial segment's left-right extent in the bar, and
+#    widens at the BOTTOM to the full panel width (the zoom panel below
+#    shows every taxon regardless of magnitude, so it always spans the full
+#    width). Stylistic, not data-driven: left_frac/right_frac track where
+#    Microbial actually sits in the bar using ggplot's default 5%
+#    continuous-axis expansion — update expand_mult if you change that.
+# ==============================================================================
+expand_mult <- 0.05
+frac_pos <- function(value, max_value, expand = expand_mult) {
+  (value + expand * max_value) / (max_value * (1 + 2 * expand))
+}
+
+left_frac  <- frac_pos(0,                     total_reads)  # start of bar (left edge of Microbial)
+right_frac <- frac_pos(total_microbial_reads, total_reads)  # right edge of Microbial segment
+
+funnel_df <- data.frame(
+  x = c(left_frac, right_frac, 1, 0),
+  y = c(1,         1,          0, 0)
+)
+
+p_funnel <- ggplot(funnel_df, aes(x, y)) +
+  geom_polygon(fill = "#F8B195", alpha = 0.25) +
+  geom_line(data = data.frame(x = c(left_frac, 0), y = c(1, 0)),
+            color = "grey50", linetype = "dashed") +
+  geom_line(data = data.frame(x = c(right_frac, 1), y = c(1, 0)),
+            color = "grey50", linetype = "dashed") +
+  scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  theme_void() +
+  theme(plot.margin = margin(0, 5, 0, 5))
+
+# ==============================================================================
+# 7. PANEL 3 — ZOOM: PER-SPECIES BREAKDOWN (log10, Homo sapiens excluded)
+# ==============================================================================
+p_zoom <- ggplot(kraken_clean, aes(x = Average_Reads, y = Taxon, fill = Average_Reads)) +
+  geom_col(show.legend = FALSE) +
+  scale_x_continuous(
+    trans  = "log10",
+    labels = comma,
+    breaks = scales::breaks_log(base = 10)  # adapts to actual data range, won't cap at 1e5
+  ) +
+  scale_fill_viridis_c(option = "plasma", trans = "log10") +
+  labs(
+    x     = "Average Reads per Sample (Log10)",
+    #y     = "Identified Species",
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    axis.text.y       = element_text(size = 9, face = "italic"),
+    panel.grid.minor  = element_blank(),
+    plot.margin        = margin(0, 5, 5, 5)
+  )
+
+# ==============================================================================
+# 8. COMBINE & SAVE
+#    "/" stacks plots vertically (bar on top, funnel, then zoom on bottom).
+#    heights controls the relative vertical size of each panel.
+# ==============================================================================
+combined_plot <- p_bar / p_funnel / p_zoom +
+  plot_layout(heights = c(1, 0.4, 3)) +
+  plot_annotation(
+    #title    = "Host vs. Microbial Read Composition, Zoomed to Low-Abundance Taxa",
+    #subtitle = "Top: total composition. Funnel: Microbial slice expanded. Bottom: per-species breakdown (log10), Homo sapiens removed.",
+    theme    = theme(plot.title = element_text(face = "bold", size = 14))
+  )
+
+print(combined_plot)
+ggsave(
+  filename = "host_microbial_zoom_funnel.tiff", 
+  plot = combined_plot,
+  device = "tiff",
+  width = 8, height = 6, dpi = 300,
+  compression = "lzw",
+  bg = "transparent" # Keeps the canvas entirely transparent
+)
+# ggsave("host_microbial_zoom_funnel.png", combined_plot, width = 8, height = 12, dpi = 300)
+```
+
+
+###witthout background
+
+```{r}
+# ==============================================================================
+# 1. LOAD REQUIRED LIBRARIES
+# ==============================================================================
+# If needed: install.packages(c("dplyr", "ggplot2", "scales", "patchwork"))
+library(dplyr)
+library(ggplot2)
+library(scales)
+library(patchwork)
+
+# ==============================================================================
+# 2. LOAD & PROCESS BOWTIE2 DATA (Host Reads)
+# ==============================================================================
+if (file.exists("multiqc_bowtie2.txt")) {
+  bowtie_df <- read.delim("multiqc_bowtie2.txt", sep = "\t", row.names = 1, check.names = FALSE)
+
+  if ("paired_aligned_one" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- (bowtie_df$paired_aligned_one + bowtie_df$paired_aligned_multi) * 2
+  } else if ("aligned_exactly_once" %in% colnames(bowtie_df)) {
+    bowtie_df$Host_Reads <- bowtie_df$aligned_exactly_once + bowtie_df$aligned_greater_than_one
+  } else {
+    total_col     <- grep("total", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    unaligned_col <- grep("not_aligned|unaligned", colnames(bowtie_df), ignore.case = TRUE, value = TRUE)[1]
+    bowtie_df$Host_Reads <- bowtie_df[[total_col]] - bowtie_df[[unaligned_col]]
+  }
+  avg_host_reads <- mean(bowtie_df$Host_Reads, na.rm = TRUE)
+} else {
+  stop("Could not find 'multiqc_bowtie2.txt'.")
+}
+
+# ==============================================================================
+# 3. LOAD & PROCESS KRAKEN2 DATA
+# ==============================================================================
+kraken_file <- "kraken-top-n-plot_Species.txt"
+
+if (file.exists(kraken_file)) {
+  kraken_df  <- read.delim(kraken_file, sep = "\t", row.names = 1, check.names = FALSE)
+  avg_kraken <- colMeans(kraken_df, na.rm = TRUE)
+} else {
+  stop(paste("Could not find", kraken_file))
+}
+
+# ==============================================================================
+# 4. PREPARE TAXON-LEVEL DATA
+# ==============================================================================
+kraken_clean <- data.frame(
+  Taxon         = names(avg_kraken),
+  Average_Reads = as.numeric(avg_kraken)
+) %>%
+  filter(!grepl("unclassified", Taxon, ignore.case = TRUE)) %>%
+  filter(!grepl("^Homo[ _]sapiens$", Taxon, ignore.case = TRUE)) %>%
+  arrange(Average_Reads)  
+
+kraken_clean$Taxon <- factor(kraken_clean$Taxon, levels = kraken_clean$Taxon)
+
+total_microbial_reads <- sum(kraken_clean$Average_Reads)
+total_reads            <- avg_host_reads + total_microbial_reads
+
+# ==============================================================================
+# 5. PANEL 1 — SINGLE STACKED BAR
+# ==============================================================================
+overview_df <- data.frame(
+  Sample   = "Average",
+  Category = factor(c("Host", "Microbial"), levels = c("Host", "Microbial")),
+  Reads    = c(avg_host_reads, total_microbial_reads)
+)
+
+overview_df$Label <- ifelse(
+  overview_df$Category == "Microbial",
+  label_number(scale_cut = cut_short_scale())(overview_df$Reads),
+  ""
+)
+
+p_bar <- ggplot(overview_df, aes(x = Sample, y = Reads, fill = Category)) +
+  geom_col(width = 0.5, color = "white", linewidth = 0.6) +
+  geom_text(aes(label = Label), position = position_stack(vjust = 0.5),
+            color = "white", fontface = "bold", size = 3.5) +
+  scale_fill_manual(values = c("Host" = "#355C7D", "Microbial" = "#F8B195"),
+                    breaks = c("Host", "Microbial")) +
+  scale_y_continuous(labels = label_number(scale_cut = cut_short_scale())) +
+  coord_flip() +
+  labs(x = NULL, y = "Average Reads", fill = NULL, title = "Read Composition") +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor   = element_blank(),
+    legend.position     = "bottom",
+    plot.margin          = margin(5, 5, 0, 5)
+  )
+
+# ==============================================================================
+# 6. PANEL 2 — FUNNEL CONNECTOR
+# ==============================================================================
+expand_mult <- 0.05
+frac_pos <- function(value, max_value, expand = expand_mult) {
+  (value + expand * max_value) / (max_value * (1 + 2 * expand))
+}
+
+left_frac  <- frac_pos(0,                     total_reads)  
+right_frac <- frac_pos(total_microbial_reads, total_reads)  
+
+funnel_df <- data.frame(
+  x = c(left_frac, right_frac, 1, 0),
+  y = c(1,         1,          0, 0)
+)
+
+p_funnel <- ggplot(funnel_df, aes(x, y)) +
+  geom_polygon(fill = "#F8B195", alpha = 0.25) +
+  geom_line(data = data.frame(x = c(left_frac, 0), y = c(1, 0)),
+            color = "grey50", linetype = "dashed") +
+  geom_line(data = data.frame(x = c(right_frac, 1), y = c(1, 0)),
+            color = "grey50", linetype = "dashed") +
+  scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
+  theme_void() +
+  theme(plot.margin = margin(0, 5, 0, 5))
+
+# ==============================================================================
+# 7. PANEL 3 — ZOOM: PER-SPECIES BREAKDOWN
+# ==============================================================================
+p_zoom <- ggplot(kraken_clean, aes(x = Average_Reads, y = Taxon, fill = Average_Reads)) +
+  geom_col(show.legend = FALSE) +
+  scale_x_continuous(
+    trans  = "log10",
+    labels = comma,
+    breaks = scales::breaks_log(base = 10)  
+  ) +
+  scale_fill_viridis_c(option = "plasma", trans = "log10") +
+  labs(x = "Average Reads per Sample (Log10)") +
+  theme_minimal(base_size = 11) +
+  theme(
+    axis.text.y       = element_text(size = 9, face = "italic"),
+    panel.grid.minor  = element_blank(),
+    plot.margin        = margin(0, 5, 5, 5)
+  )
+
+# ==============================================================================
+# 8. COMBINE & APPLY TRANSPARENCY THEME
+# ==============================================================================
+# We strip backgrounds out of individual subplots & the overarching patchwork canvas
+transparency_theme <- theme(
+  panel.background  = element_rect(fill = "transparent", color = NA),
+  plot.background   = element_rect(fill = "transparent", color = NA),
+  legend.background = element_rect(fill = "transparent", color = NA),
+  legend.box.background = element_rect(fill = "transparent", color = NA)
+)
+
+combined_plot <- (p_bar + transparency_theme) / 
+                 (p_funnel + transparency_theme) / 
+                 (p_zoom + transparency_theme) +
+  plot_layout(heights = c(1, 0.4, 3)) +
+  plot_annotation(
+    theme = theme(
+      plot.title = element_text(face = "bold", size = 14),
+      plot.background = element_rect(fill = "transparent", color = NA)
+    )
+  )
+
+# Preview plot
+print(combined_plot)
+
+# ==============================================================================
+# 9. SAVE TO FILE
+# ==============================================================================
+# Save as TIFF
+ggsave(
+  filename = "host_microbial_zoom_funnel.tiff", 
+  plot = combined_plot,
+  device = "tiff",
+  width = 8, height = 10, dpi = 300, # Adjusted height slightly to accommodate zoom panel comfortably
+  compression = "lzw",
+  bg = "transparent" 
+)
+
+# Save as PNG
+ggsave(
+  filename = "host_microbial_zoom_funnel.png", 
+  plot = combined_plot,
+  device = "png",
+  width = 8, height = 10, dpi = 300,
+  bg = "transparent" 
+)
+```
+
+
+
+
+
+

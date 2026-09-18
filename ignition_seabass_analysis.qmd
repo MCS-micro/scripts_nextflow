@@ -1,0 +1,1653 @@
+---
+title: "ignition_seabass_analysis"
+format: html
+editor: visual
+---
+
+# 1. Settings
+
+You can skip data filtering, data checking points and normalization step, if you follow the ignition_salmon_analysis.qmd script, as it is the same and it already generated the working phyloseq objects.
+
+```{r}
+getwd()
+#Load and save
+
+save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/ignition_seabass.RData")
+load(file = "ignition_seabass.RData")
+load(file = "ignition.RData")
+```
+
+```{r}
+####### PACKAGES ########################### 
+
+library(dplyr); library(tidyverse); library(vegan); library(pheatmap)
+library(ggrepel); library(readr); library(readxl); library(phyloseq)
+#install.packages("taxonomizr")
+library(taxonomizr); library(RColorBrewer); library(ggplot2); library(viridis); library(khroma)
+library(pairwiseAdonis); library(microbiome); library(DESeq2); library(scales): library(patchwork)
+
+#########################################################
+```
+
+```{r}
+
+#about project:
+#stress effect on transport (except in seabass where thermal is also a factor) over time 
+
+# Files #
+
+kraken2_db_seabass <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/seabass/kraken2_db2_seabass.tsv")
+colnames(kraken2_db_seabass)
+#replace column names with 
+colnames(kraken2_db_seabass) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db_seabass))
+colnames(kraken2_db_seabass)
+
+metadata <- read_excel("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/metadata_ignition.xlsx")
+colnames(metadata)
+sample_df <- metadata %>%
+  column_to_rownames("sample")  # <- rename to your actual ID column
+
+nodes_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/nodes.dmp"
+names_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/names.dmp"
+taxa_db_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/accessionTaxa.sql"
+
+if (!file.exists(taxa_db_path)) {
+  dir.create(dirname(taxa_db_path), showWarnings = FALSE, recursive = TRUE)
+  read.nodes.sql(nodes_path, taxa_db_path)
+  read.names.sql(names_path, taxa_db_path)
+}
+
+#seabass
+sample_cols3 <- setdiff(colnames(kraken2_db_seabass), c("taxonomy_id", "name", "rank"))
+otu_mat <- kraken2_db_seabass %>%
+  select(taxonomy_id, all_of(sample_cols3)) %>%
+  column_to_rownames("taxonomy_id") %>%
+  as.matrix()
+
+#check up combinations
+combo_counts <- sample_data(ps_trusted_seabass) %>%
+    as.data.frame() %>%
+    group_by(health_status, experimental_conditions, time..h., temperature) %>%
+    summarise(n = n(), .groups = "drop")
+ 
+print(combo_counts)
+# A tibble: 8 × 5
+#  health_status experimental_conditions time..h. temperature     n
+#  <chr>         <chr>                      <dbl>       <dbl> <int>
+#1 control       thermal                        0          19     4
+#2 control       transport                      0          19     4
+#3 control       transport                     24          19     4
+#4 stressed      thermal                        4          19     3
+#5 stressed      thermal                        4          23     3
+#6 stressed      thermal                        4          27     3
+#7 stressed      transport                      4          19     4
+#8 stressed      transport                     24          19     4
+
+```
+
+```{r}
+species_list <- c("salmon", "seabass", "seabass")
+
+for (sp in species_list) {
+
+  kraken2_db_sp <- get(paste0("kraken2_db_", sp))
+
+  ########### OTU matrix ##############
+  sample_cols_sp <- setdiff(colnames(kraken2_db_sp), c("taxonomy_id", "name", "rank"))
+
+  otu_mat_sp <- kraken2_db_sp %>%
+    select(taxonomy_id, all_of(sample_cols_sp)) %>%
+    column_to_rownames("taxonomy_id") %>%
+    as.matrix()
+
+  ########### Check up ##############
+  sample_df_sp <- sample_df  # local copy, so global sample_df is untouched
+
+  missing_from_kraken <- setdiff(rownames(sample_df_sp), sample_cols_sp)
+  missing_from_meta   <- setdiff(sample_cols_sp, rownames(sample_df_sp))
+
+  cat("\n===", sp, "===\n")
+  if (length(missing_from_kraken) > 0) {
+    cat("Samples in metadata but NOT in kraken2_db (will be dropped):\n")
+    print(missing_from_kraken)
+  }
+  if (length(missing_from_meta) > 0) {
+    cat("Samples in kraken2_db but NOT in metadata (will be dropped):\n")
+    print(missing_from_meta)
+  }
+
+  sample_df_sp   <- sample_df_sp[rownames(sample_df_sp) %in% sample_cols_sp, , drop = FALSE]
+  sample_cols_sp <- sample_cols_sp[sample_cols_sp %in% rownames(sample_df_sp)]
+  otu_mat_sp     <- otu_mat_sp[, sample_cols_sp, drop = FALSE]
+
+  ###### Taxonomy table ############
+  taxids_sp  <- kraken2_db_sp$taxonomy_id
+  lineage_sp <- getTaxonomy(taxids_sp, taxa_db_path)
+
+  tax_mat_sp <- as.matrix(lineage_sp)
+  rownames(tax_mat_sp) <- as.character(taxids_sp)
+  colnames(tax_mat_sp) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+  ###### Phyloseq object ############
+  ps_sp <- phyloseq(
+    otu_table(otu_mat_sp, taxa_are_rows = TRUE),
+    tax_table(tax_mat_sp),
+    sample_data(sample_df_sp)
+  )
+
+  # assign to ps_salmon, ps_seabass, ps_seabass
+  assign(paste0("ps_", sp), ps_sp)
+
+  print(ps_sp)
+}
+```
+
+# 2. Data Normalization and Filtering
+
+```{r}
+
+########### Pre-Processing: Filter to Genus level & Fix NA Species ###########
+species_list <- c("salmon", "seabass", "seabass")
+
+for (sp in species_list) {
+  # Retrieve the phyloseq object
+  ps_sp <- get(paste0("ps_", sp))
+  
+  # 1. Drop any taxa that don't have at least a Genus assignment
+  ps_sp_filtered <- subset_taxa(ps_sp, !is.na(Genus) & Genus != "")
+  
+  # 2. Fix empty Species names (rename NA to "Genus sp.") 
+  # This ensures you keep species-level counts for alpha diversity later
+  tax_mat <- as(tax_table(ps_sp_filtered), "matrix")
+  is_empty_species <- is.na(tax_mat[, "Species"]) | tax_mat[, "Species"] == ""
+  
+  tax_mat[is_empty_species, "Species"] <- paste0(tax_mat[is_empty_species, "Genus"], " sp.")
+  
+  # Overwrite the taxonomy table with the fixed names
+  tax_table(ps_sp_filtered) <- tax_table(tax_mat)
+  
+  # Overwrite the original object in the global environment 
+  # so your decontamination loop automatically picks up the filtered version
+  assign(paste0("ps_", sp), ps_sp_filtered)
+}
+
+########### Decontamination + trusted-taxa loop ##############
+min_rel_abund <- 0.001 
+
+ps_clean_list   <- list()
+ps_trusted_list <- list()
+
+for (sp in species_list) {
+  
+  ps_sp <- get(paste0("ps_", sp))
+  
+  cat("\n===", toupper(sp), "===\n")
+  
+  is_human <- !is.na(tax_table(ps_sp)[, "Genus"]) & tax_table(ps_sp)[, "Genus"] == "Homo"
+  human_taxids <- taxa_names(ps_sp)[is_human]
+  contaminant_taxids <- unique(c("9606", human_taxids))
+  
+  cat("Contaminant taxids targeted for removal (Homo / 9606):", length(contaminant_taxids), "\n")
+
+  ps_clean_sp <- subset_taxa(
+    ps_sp,
+    !(taxa_names(ps_sp) %in% contaminant_taxids) & 
+    (is.na(Phylum) | Phylum != "Chordata")
+  )
+  
+  # SAFETY FIX: Remove samples that dropped to 0 reads after removing host DNA
+  # This prevents NaN generation in the next step
+  ps_clean_sp <- prune_samples(sample_sums(ps_clean_sp) > 0, ps_clean_sp)
+  
+  ###### Step 3: Build trusted (abundance-filtered) version ######
+  ps_rel_sp <- transform_sample_counts(ps_clean_sp, function(x) x / sum(x))
+  
+  # SAFETY FIX: Force standard orientation (taxa as rows) for the apply function
+  if (!taxa_are_rows(ps_rel_sp)) {
+    otu_mat <- t(as(otu_table(ps_rel_sp), "matrix"))
+  } else {
+    otu_mat <- as(otu_table(ps_rel_sp), "matrix")
+  }
+  
+  # Keep taxa where the max relative abundance across all samples > threshold
+  keep_taxa_sp <- taxa_names(ps_rel_sp)[apply(otu_mat, 1, max) > min_rel_abund]
+  
+  ps_trusted_sp <- prune_taxa(keep_taxa_sp, ps_clean_sp)  # apply back to counts
+
+  assign(paste0("ps_clean_", sp), ps_clean_sp)
+  assign(paste0("ps_trusted_", sp), ps_trusted_sp)
+  
+  ps_clean_list[[sp]]   <- ps_clean_sp
+  ps_trusted_list[[sp]] <- ps_trusted_sp
+  
+  cat("ps_clean:\n");   print(ps_clean_sp)
+  cat("ps_trusted:\n"); print(ps_trusted_sp)
+}
+
+
+```
+
+Check-up Pre-rarefaction curve
+
+```{r}
+# Pre-rarefaction curve
+#substitute names!!!!!!!!
+
+## -> pre-rarefaction / depth QC curve (diagnostic only -- not used to normalize) <- ##
+tab <- phyloseq::otu_table(ps_clean_seabass)
+class(tab) <- "matrix" # as.matrix() will do nothing
+
+## Warning in class(tab) <- "matrix": Setting class(x) to "matrix" sets attribute
+## to NULL; result will no longer be an S4 object
+
+## you get a warning here, but this is what we need to have
+tab <- t(tab) # transpose observations to rows
+folder_path <- "/Users/carolinasantos/Documents"
+#define the file name including the folder path
+prerar <- paste0(folder_path,"rarefaction_curve_before_rarefraction_ignition_salmon.png")
+
+n_samples <- nrow(tab)
+
+#generate a color palette
+palette_func <- colorRampPalette(brewer.pal(12, "Set3"))
+sample_colors <- palette_func(n_samples)
+png(file = "/Users/carolinasantos/Documents/rarefaction_plot_seabass.png", width = 800, height = 600)
+#plot
+rarecurve(
+  tab, 
+  step = 10000, 
+  lwd = 2, 
+  ylab = "Observed ASVs", 
+  xlab = "Sequencing Depth", 
+  label = TRUE, 
+  col = sample_colors
+)
+dev.off()
+```
+
+Library size / sequencing depth summary
+
+```{r}
+
+###### Library size / sequencing depth summary ############
+# substitute
+# Using ps_clean (post-contaminant removal, pre-normalization)
+lib_sizes_clean <- sample_sums(ps_clean_seabass)
+
+# Using ps_trusted (post-prevalence filtering, ready for normalization)
+lib_sizes_trusted <- sample_sums(ps_trusted_seabass)
+
+# Summary stats function
+depth_summary <- function(lib_sizes, label) {
+  cat("\n===", label, "===\n")
+  cat("N samples:", length(lib_sizes), "\n")
+  cat("Total reads:", sum(lib_sizes), "\n")
+  cat("Mean reads/sample:", round(mean(lib_sizes), 1), "\n")
+  cat("Median reads/sample:", round(median(lib_sizes), 1), "\n")
+  cat("Min reads/sample:", min(lib_sizes), "(", names(which.min(lib_sizes)), ")\n")
+  cat("Max reads/sample:", max(lib_sizes), "(", names(which.max(lib_sizes)), ")\n")
+  cat("SD:", round(sd(lib_sizes), 1), "\n")
+  cat("Range ratio (max/min):", round(max(lib_sizes) / min(lib_sizes), 1), "x\n")
+}
+sink("depth_summary_seabass.txt")
+depth_summary(lib_sizes_clean, "ps_clean (post-contaminant removal)")
+depth_summary(lib_sizes_trusted, "ps_trusted (post-prevalence filter)")
+sink()
+
+#salmon: Mean reads/sample: 11044665 | SD: 1770660 | Range ratio (max/min): 1.8 x
+#seabass: Mean reads/sample: 11438101 | SD: 1349888 | Range ratio (max/min): 1.5 x
+#seabass: Mean reads/sample: 10735952 | SD: 4632956 | Range ratio (max/min): 11.6 x
+
+# Full per-sample table, sorted ascending (useful to spot outliers)
+
+depth_table <- data.frame(
+  sample = names(lib_sizes_trusted),
+  reads = lib_sizes_trusted
+) %>%
+  arrange(reads)
+
+print(depth_table)
+
+# Optional: visualize the distribution to spot outlier samples
+
+p_reads <- ggplot(depth_table, aes(x = reorder(sample, reads), y = reads)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(x = "Sample", y = "Reads (post-filtering)", 
+       title = "Library size per sample") +
+  theme_minimal()
+print(p_reads)
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/seabass/library_sizes_barplot.png", 
+      width = 8, height = 10)
+
+```
+
+## Subsets
+
+Questions we are trying to answer: -\> Effect of time (o - 24) of control under transport condition (Q1) -\> Effect of stress after 4h under thermal condition (compare control and stress 0h - 4h) (acute thermal stress exposure) confound effect (2) -\> Effect of time on stress under transport condition: a. Time-course trend: (compare control 0h with 4 and 24h) (Q3a) b. Isolated stress effect at 24h: (compare control 24h with stress 24h) (Q3b) -\> Effect of temperature under stress (19/23/27) (Q4)
+
+```{r}
+# Helper to subset + drop unused factor levels on both objects at once
+make_subset <- function(ps_object, condition = NULL, health = NULL, time_vals = NULL, temp = NULL) {
+  meta <- data.frame(sample_data(ps_object))
+  keep <- rep(TRUE, nrow(meta))
+  if (!is.null(condition)) keep <- keep & meta$experimental_conditions %in% condition
+  if (!is.null(health))    keep <- keep & meta$health_status %in% health
+  if (!is.null(time_vals)) keep <- keep & meta$`time..h.` %in% time_vals
+  if (!is.null(temp))      keep <- keep & meta$temperature %in% temp
+  
+  ps_sub <- prune_samples(rownames(meta)[keep], ps_object)
+  
+  # drop unused factor levels in sample_data
+  meta_sub <- data.frame(sample_data(ps_sub))
+  meta_sub[] <- lapply(meta_sub, function(x) if (is.factor(x)) droplevels(x) else x)
+  sample_data(ps_sub) <- sample_data(meta_sub)
+  
+  ps_sub
+}
+
+
+# Q1: Effect of time (0-24h) on CONTROL under TRANSPORT
+# control/transport/t0 vs control/transport/t24, temp = 19
+
+ps_trusted_q1 <- make_subset(ps_trusted_seabass, condition = "transport",
+                              health = "control", time_vals = c(0, 24))
+ps_clean_q1   <- make_subset(ps_clean_seabass,   condition = "transport",
+                              health = "control", time_vals = c(0, 24))
+
+table(data.frame(sample_data(ps_trusted_q1))[, c("health_status","time..h.")])
+
+
+# Q2: Effect of stress at 4h under THERMAL
+# control/thermal/t0 vs stressed/thermal/t4, temp = 19
+
+ps_trusted_q2 <- make_subset(ps_trusted_seabass, condition = "thermal",
+                              temp = 19, time_vals = c(0, 4))
+ps_clean_q2   <- make_subset(ps_clean_seabass,   condition = "thermal",
+                              temp = 19, time_vals = c(0, 4))
+
+table(data.frame(sample_data(ps_trusted_q2))[, c("health_status","time..h.")])
+
+# Q3a: Trajectory under TRANSPORT
+# control/t0 -> stressed/t4 -> stressed/t24, temp = 19
+
+ps_trusted_q3a <- make_subset(ps_trusted_seabass, condition = "transport", temp = 19)
+ps_clean_q3a   <- make_subset(ps_clean_seabass,   condition = "transport", temp = 19)
+
+# build the ordered "group" variable used downstream (baseline / stress_4h / stress_24h)
+add_traj_group <- function(ps_object) {
+  meta <- data.frame(sample_data(ps_object))
+  meta$traj_group <- with(meta, case_when(
+    health_status == "control"  & `time..h.` == 0  ~ "baseline_0h",
+    health_status == "stressed" & `time..h.` == 4  ~ "stressed_4h",
+    health_status == "stressed" & `time..h.` == 24 ~ "stressed_24h"
+  ))
+  meta$traj_group <- factor(meta$traj_group,
+                             levels = c("baseline_0h", "stressed_4h", "stressed_24h"))
+  sample_data(ps_object) <- sample_data(meta)
+  ps_object
+}
+ps_trusted_q3a <- add_traj_group(ps_trusted_q3a)
+ps_clean_q3a   <- add_traj_group(ps_clean_q3a)
+
+table(data.frame(sample_data(ps_trusted_q3a))$traj_group)
+
+
+# Q3b: Isolated stress effect at 24h under TRANSPORT
+# control/transport/t24 vs stressed/transport/t24, temp = 19
+
+ps_trusted_q3b <- make_subset(ps_trusted_seabass, condition = "transport", time_vals = 24)
+ps_clean_q3b   <- make_subset(ps_clean_seabass,   condition = "transport", time_vals = 24)
+
+table(data.frame(sample_data(ps_trusted_q3b))[, c("health_status","time..h.")])
+
+
+# Q4: Effect of TEMPERATURE under stress (thermal, t4, 19/23/27)
+
+ps_trusted_q4 <- make_subset(ps_trusted_seabass, condition = "thermal",
+                              health = "stressed", time_vals = 4)
+ps_clean_q4   <- make_subset(ps_clean_seabass,   condition = "thermal",
+                              health = "stressed", time_vals = 4)
+
+#temperature as factor
+sample_data(ps_trusted_q4)$temperature <- factor(sample_data(ps_trusted_q4)$temperature)
+sample_data(ps_clean_q4)$temperature   <- factor(sample_data(ps_clean_q4)$temperature)
+
+table(data.frame(sample_data(ps_trusted_q4))$temperature)
+
+```
+
+## 2.1 Taxonomy composition bar plot
+
+```{r}
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass"
+  if (!dir.exists(folder_path)) {
+    dir.create(folder_path)
+    cat("Folder created successfully!\n")
+  } else {
+    cat("Folder already exists!\n")
+  }
+```
+
+Phylum
+
+```{r}
+
+###### Taxonomic composition bar plot, aggregated per condition ############
+
+# Agglomerate at Phylum level (swap to "Genus" if you want finer resolution)
+ps_phylum <- tax_glom(ps_clean_seabass, taxrank = "Phylum", NArm = TRUE)
+
+# Convert to relative abundance per sample first (so each sample contributes equally,
+# regardless of its sequencing depth, before averaging within groups)
+ps_phylum_rel <- transform_sample_counts(ps_phylum, function(x) x / sum(x))
+
+# Melt to long format
+phylum_df <- psmelt(ps_phylum_rel)
+phylum_df <- phylum_df %>%
+  mutate(
+    time_label = case_when(
+      `time..h.` == 4 ~ paste0(`time..h.`, "h (", temperature, "°C)"),
+      TRUE             ~ paste0(`time..h.`, "h")
+    )
+  )
+
+top_phyla_per_group <- phylum_df %>%
+  group_by(health_status, experimental_conditions, time_label, Phylum) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop") %>%
+  group_by(health_status, experimental_conditions, time_label) %>%
+  slice_max(order_by = mean_abund, n = 10) %>%
+  pull(Phylum) %>%
+  unique()
+
+# Recode anything not in the combined group-top set as "Others"
+phylum_df <- phylum_df %>%
+  mutate(Phylum = ifelse(Phylum %in% top_phyla_per_group, Phylum, "Others"))
+
+group_df <- phylum_df %>%
+  group_by(Sample, health_status, experimental_conditions, time_label, Phylum) %>%
+  summarise(Abundance = sum(Abundance), .groups = "drop") %>%   # collapse duplicate "Others" rows WITHIN each sample
+  group_by(health_status, experimental_conditions, time_label, Phylum) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop")     # then average across samples
+
+group_df <- group_df %>%
+  mutate(time_label = factor(time_label, levels = c(
+    "0h", "4h (19°C)", "4h (23°C)", "4h (27°C)", "24h"
+  )))
+###### Plot ############
+custom_cols <- colorRampPalette(brewer.pal(8, "Dark2"))(15)
+
+ggplot(group_df, aes(x = time_label, y = mean_abund, fill = Phylum)) +
+  geom_col(position = "stack", width = 0.7, color = "black", linewidth = 0.3) +
+  facet_grid(experimental_conditions ~ health_status, scales = "free_x", space = "free_x") +
+  scale_fill_manual(values = custom_cols) +
+  scale_y_continuous(labels = percent_format()) +
+  labs(
+    x = NULL,
+    y = "Mean relative abundance",
+    fill = "Phylum",
+    title = "Taxonomic composition by condition, time, and health status"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_rect(fill = "grey90"),
+    strip.text = element_text(size = 13, face = "bold"),
+    legend.key.size = unit(0.4, "cm")
+  )
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/taxonomy_composition_by_condition_seabass_phylum.png",
+       width = 9, height = 6, dpi = 300)
+```
+
+Genus
+
+```{r}
+###### genus level ######
+
+# Agglomerate at Phylum level (swap to "Genus" if you want finer resolution)
+ps_genus <- tax_glom(ps_clean_seabass, taxrank = "Genus", NArm = TRUE)
+
+# Convert to relative abundance per sample first (so each sample contributes equally,
+# regardless of its sequencing depth, before averaging within groups)
+ps_genus_rel <- transform_sample_counts(ps_genus, function(x) x / sum(x))
+
+# Melt to long format
+genus_df <- psmelt(ps_genus_rel)
+genus_df <- genus_df %>%
+  mutate(
+    time_label = case_when(
+      `time..h.` == 4 ~ paste0(`time..h.`, "h (", temperature, "°C)"),
+      TRUE             ~ paste0(`time..h.`, "h")
+    )
+  )
+
+top_genera_per_group <- genus_df %>%
+  group_by(health_status, experimental_conditions, time_label, Genus) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop") %>%
+  group_by(health_status, experimental_conditions, time_label) %>%
+  slice_max(order_by = mean_abund, n = 10) %>%
+  pull(Genus) %>%
+  unique()
+
+# Recode anything not in the combined group-top set as "Others"
+genus_df <- genus_df %>%
+  mutate(Genus = ifelse(Genus %in% top_genera_per_group, Genus, "Others"))
+
+group_df <- genus_df %>%
+  group_by(Sample, health_status, experimental_conditions, time_label, Genus) %>%
+  summarise(Abundance = sum(Abundance), .groups = "drop") %>%   # collapse duplicate "Others" rows WITHIN each sample
+  group_by(health_status, experimental_conditions, time_label, Genus) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop")     # then average across samples
+
+group_df <- group_df %>%
+  mutate(time_label = factor(time_label, levels = c(
+    "0h", "4h (19°C)", "4h (23°C)", "4h (27°C)", "24h"
+  )))
+###### Plot ############
+n_genera <- length(unique(group_df$Genus))
+custom_cols <- colorRampPalette(brewer.pal(8, "Dark2"))(n_genera)
+
+ggplot(group_df, aes(x = time_label, y = mean_abund, fill = Genus)) +
+  geom_col(position = "stack", width = 0.7, color = "black", linewidth = 0.3) +
+  facet_grid(experimental_conditions ~ health_status, scales = "free_x", space = "free_x") +
+  scale_fill_manual(values = custom_cols) +
+  scale_y_continuous(labels = percent_format()) +
+  labs(
+    x = NULL,
+    y = "Mean relative abundance",
+    fill = "Genus",
+    title = "Taxonomic composition by condition, time, and health status"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_rect(fill = "grey90"),
+    strip.text = element_text(size = 13, face = "bold"),
+    legend.key.size = unit(0.4, "cm")
+  )
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/taxonomy_composition_by_condition_seabass_genus.png",
+       width = 9, height = 6, dpi = 300)
+```
+
+Species
+
+```{r}
+###### genus level ######
+
+# Agglomerate at Phylum level (swap to "Genus" if you want finer resolution)
+ps_species <- tax_glom(ps_clean_seabass, taxrank = "Species", NArm = TRUE)
+
+# Convert to relative abundance per sample first (so each sample contributes equally,
+# regardless of its sequencing depth, before averaging within groups)
+ps_species_rel <- transform_sample_counts(ps_species, function(x) x / sum(x))
+
+# Melt to long format
+species_df <- psmelt(ps_species_rel)
+species_df <- species_df %>%
+  mutate(
+    time_label = case_when(
+      `time..h.` == 4 ~ paste0(`time..h.`, "h (", temperature, "°C)"),
+      TRUE             ~ paste0(`time..h.`, "h")
+    )
+  )
+
+top_species_per_group <- species_df %>%
+  group_by(health_status, experimental_conditions, time_label, Species) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop") %>%
+  group_by(health_status, experimental_conditions, time_label) %>%
+  slice_max(order_by = mean_abund, n = 10) %>%
+  pull(Species) %>%
+  unique()
+
+#recode anything not in the combined group-top set as "Others"
+species_df <- species_df %>%
+  mutate(Species = ifelse(Species %in% top_species_per_group, Species, "Others"))
+
+group_df <- species_df %>%
+  group_by(Sample, health_status, experimental_conditions, time_label, Species) %>%
+  summarise(Abundance = sum(Abundance), .groups = "drop") %>%   # collapse duplicate "Others" rows WITHIN each sample
+  group_by(health_status, experimental_conditions, time_label, Species) %>%
+  summarise(mean_abund = mean(Abundance), .groups = "drop")     # then average across samples
+
+group_df <- group_df %>%
+  mutate(time_label = factor(time_label, levels = c(
+    "0h", "4h (19°C)", "4h (23°C)", "4h (27°C)", "24h"
+  )))
+###### Plot ############
+n_genera <- length(unique(group_df$Species))
+custom_cols <- colorRampPalette(brewer.pal(8, "Dark2"))(n_genera)
+
+ggplot(group_df, aes(x = time_label, y = mean_abund, fill = Genus)) +
+  geom_col(position = "stack", width = 0.7, color = "black", linewidth = 0.3) +
+  facet_grid(experimental_conditions ~ health_status, scales = "free_x", space = "free_x") +
+  scale_fill_manual(values = custom_cols) +
+  scale_y_continuous(labels = percent_format()) +
+  labs(
+    x = NULL,
+    y = "Mean relative abundance",
+    fill = "Species",
+    title = "Taxonomic composition by condition, time, and health status"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_rect(fill = "grey90"),
+    strip.text = element_text(size = 13, face = "bold"),
+    legend.key.size = unit(0.4, "cm")
+  )
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/taxonomy_composition_by_condition_species_seabass.png",
+       width = 9, height = 6, dpi = 300)
+
+#only 1.9x ratio max/min depth
+
+```
+
+## 2.2 Normalization
+
+```{r}
+#substitue: ps_trusted_salmon, ps_trusted_seabass, ps_trusted_seabass
+
+# 1st option: TSS Relative abundance transform on ps_trusted (post-prevalence filter) <--
+ps_scaled_seabass <- transform_sample_counts(ps_trusted_seabass, function(x) x / sum(x))
+
+# Sanity check: scaled library sizes should now all equal min_lib
+sample_sums(ps_scaled_seabass)
+
+```
+
+# 3. Diversity Analysis
+
+# Q1
+
+## 3.1 Alpha Diversity
+
+```{r}
+#For alpha and beta diversity: normalized reads
+
+# Shannon + Simpson from scaled counts
+alpha_div <- estimate_richness(ps_trusted_q1, measures = c("Shannon", "Simpson")) #ignore warning; no singletons bc of filtering step
+alpha_div$sample <- rownames(alpha_div)
+
+# Chao1 (+ its SE) from raw/unscaled counts
+chao1_div <- estimate_richness(ps_clean_q1, measures = "Chao1") #ps_clean instead of ps_trusted bc of prevelence filtering, Chao1 needs every reads to estimate richness
+chao1_div$sample <- rownames(chao1_div)
+
+# Merge into one alpha diversity table, by sample
+alpha_div <- merge(alpha_div, chao1_div, by = "sample")
+
+# Merge with metadata
+metadata_df <- data.frame(sample_data(ps_trusted_q1))
+metadata_df$sample <- rownames(metadata_df)
+
+alpha_df <- merge(alpha_div, metadata_df, by = "sample")
+
+# convert variables
+#time as time..h.
+alpha_df <- alpha_df %>%
+  mutate(time = factor(`time..h.`, levels = c(0, 24),
+                        labels = c("0h", "24h"))) %>%
+  select(-`time..h.`)
+
+alpha_df$health_status <- factor(alpha_df$health_status,
+                           levels = c("control", "stressed"))
+
+write.csv(alpha_df,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/alpha_diversity_all_indices_control0vs24transp.csv",
+          row.names = FALSE)
+
+# to add library size as covariate
+alpha_df$lib_size_clean   <- sample_sums(ps_clean_q1)[alpha_df$sample]
+alpha_df$lib_size_trusted <- sample_sums(ps_trusted_q1)[alpha_df$sample]
+
+# sanity check
+head(alpha_df[, c("sample", "lib_size_clean", "lib_size_trusted")])
+```
+
+#### Shannon
+
+#####Model shannon
+
+```{r}
+
+#model
+alpha_df <- alpha_df %>%
+  mutate(time = factor(`time..h.`, levels = c(0, 24),
+                        labels = c("0h", "24h"))) %>%
+  select(-`time..h.`)
+
+# THEN build group
+alpha_df <- alpha_df %>%
+  mutate(group = case_when(
+    health_status == "control"  & time == "0h"  ~ "control_0h",
+    health_status == "control"  & time == "24h" ~ "control_24h"
+  )) %>%
+  mutate(group = factor(group, levels = c("control_0h", "control_24h")))
+
+# check balance
+table(alpha_df$group)
+
+# model: single factor, baseline_0h is the reference level
+model_shannon <- lm(Shannon ~ group, data = alpha_df)
+summary(model_shannon) #something not right for a negative R
+anova(model_shannon) #p= 0.5116
+
+#save: run as a chunck
+file_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/model_shannon_results.txt"
+sink(file_path)
+cat("=========================================\n")
+cat("SUMMARY OF SHANNON REGRESSION MODEL\n")
+cat("=========================================\n\n")
+print(summary(model_shannon))
+
+cat("\n\n=========================================\n")
+cat("ANOVA TABLE FOR SHANNON MODEL\n")
+cat("=========================================\n\n")
+print(anova(model_shannon))
+sink()
+
+model_shannon_cov  <- lm(Shannon ~ group + log(lib_size_trusted), data = alpha_df)
+summary(model_shannon_cov)
+anova(model_shannon, model_shannon_cov) #not significant 
+alpha_df %>% group_by(group) %>% summarise(mean_lib = mean(lib_size_trusted), sd_lib = sd(lib_size_trusted))
+kruskal.test(lib_size_trusted ~ group, data = alpha_df) #p-value = 0.7728
+
+###### Assumption checks before stats ############
+# Normality of residuals 
+shapiroShannon <- shapiro.test(residuals(model_shannon)); shapiroShannon   # p > 0.05 = residuals consistent with normality
+shapiro_df <- data.frame(
+  statistic = shapiroShannon$statistic,
+  p_value = shapiroShannon$p.value,
+  method = shapiroShannon$method
+)
+write.csv(shapiro_df,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/shapiro_model_Shannon.csv",
+          row.names = FALSE)
+# Visual check
+par(mfrow = c(2, 2))
+plot(model_shannon)   # base R diagnostic plots: residuals vs fitted, Q-Q, scale-location, leverage
+par(mfrow = c(1, 1))
+
+# Or with ggplot for a cleaner QQ plot
+library(ggpubr)
+modelstats <- ggqqplot(residuals(model_shannon)); modelstats #not good but expected
+ggsave("/Users/carolinasantos//Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/model_shannon_residuals.png",
+       width = 9, height = 6, dpi = 300)
+#Homogeneity of variance
+library(car)
+levshannon <- leveneTest(Shannon ~ group, data = alpha_df); levshannon
+# p > 0.05 = variances are homogeneous across groups
+write.csv(levshannon,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/levene_model_Shannon.csv",
+          row.names = FALSE)
+
+#Outcome: no detectable difference at this sample size
+
+```
+
+##### plot
+
+```{r}
+
+anova_shannon <- anova(model_shannon)  #unadjusted group effect
+p_group <- anova_shannon["group", "Pr(>F)"]
+
+# for the ANCOVA (lib-size adjusted) model, get the group term via Anova() (type II)
+
+anova_shannon_cov <- Anova(model_shannon_cov, type = "II")
+p_model <- anova_shannon_cov["group", "Pr(>F)"]  # or however you define "model p" — see note below
+
+label_shannon <- paste0(
+  "Unadjusted Group Effect: p = ", signif(p_group, 3), "\n",
+  "ANCOVA (lib-adj.) Group Effect: p = ", signif(p_model, 3)
+)
+
+
+ann_df <- data.frame(label = label_shannon)
+
+# --- Plot ---
+shannon_p <- ggplot(alpha_df, aes(x = group, y = Shannon, fill = group)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  scale_fill_manual(values = c(
+    "control_0h"   = "#4477AA",
+    "control_24h"  = "#CC6677"
+  )) +
+  labs(x = NULL, y = "Shannon diversity",
+       title = "Alpha diversity — Shannon Index (skin), European Seabass transport stress") +
+  annotate("text", x = Inf, y = 5.5, label = label_shannon,
+           hjust = 1.1, vjust = 1.1, size = 3.5) +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none") 
+  
+
+shannon_p
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/alpha_diversity_shannon.tiff",
+       width = 9, height = 5, dpi = 300)
+
+
+```
+
+#### Simpson
+
+#####Model simpson
+
+```{r}
+
+# model: single factor, baseline_0h is the reference level
+model_simpson <- lm(Simpson ~ group, data = alpha_df)
+summary(model_simpson) #p-value: 0.3076
+anova(model_simpson) #not signf 0.3076
+
+#save: run as a chunck
+file_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/model_simpson_results.txt"
+sink(file_path)
+cat("=========================================\n")
+cat("SUMMARY OF SIMPSON REGRESSION MODEL\n")
+cat("=========================================\n\n")
+print(summary(model_simpson))
+
+cat("\n\n=========================================\n")
+cat("ANOVA TABLE FOR SIMPSON MODEL\n")
+cat("=========================================\n\n")
+print(anova(model_simpson))
+sink()
+
+model_simpson_cov  <- lm(Simpson ~ group + log(lib_size_trusted), data = alpha_df)
+summary(model_simpson_cov) #p-value: 0.1018
+anova(model_simpson, model_simpson_cov) # p-sigf.
+
+###### Assumption checks before stats ############
+# Normality of residuals 
+shapiroSimpson <- shapiro.test(residuals(model_simpson)); shapiroSimpson   # p > 0.05 = residuals consistent with normality
+shapiro_df <- data.frame(
+  statistic = shapiroSimpson$statistic,
+  p_value = shapiroSimpson$p.value,
+  method = shapiroSimpson$method
+)
+write.csv(shapiro_df,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/shapiro_model_Simpson.csv",
+          row.names = FALSE)
+# Visual check
+par(mfrow = c(2, 2))
+plot(model_simpson)   # base R diagnostic plots: residuals vs fitted, Q-Q, scale-location, leverage
+par(mfrow = c(1, 1))
+
+# Or with ggplot for a cleaner QQ plot
+library(ggpubr)
+modelstats <- ggqqplot(residuals(model_simpson)); modelstats #not great same as shannon
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/model_simpson_residuals.png",
+       width = 9, height = 6, dpi = 300)
+#Homogeneity of variance
+library(car)
+levsimpson <- leveneTest(Simpson ~ group, data = alpha_df); levsimpson
+# p > 0.05 = variances are homogeneous across groups
+write.csv(levsimpson,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/levene_model_Simpson.csv",
+          row.names = FALSE)
+```
+
+##### plot
+
+```{r}
+anova_simpson <- anova(model_simpson)  #unadjusted group effect
+p_group <- anova_simpson["group", "Pr(>F)"]
+
+# for the ANCOVA (lib-size adjusted) model, get the group term via Anova() (type II)
+
+anova_simpson_cov <- Anova(model_simpson_cov, type = "II")
+p_model <- anova_simpson_cov["group", "Pr(>F)"]  # or however you define "model p" — see note below
+
+label_simpson <- paste0(
+  "Unadjusted Group Effect: p = ", signif(p_group, 3), "\n",
+  "ANCOVA (lib-adj.) Group Effect: p = ", signif(p_model, 3)
+)
+
+ann_df <- data.frame(label = label_simpson)
+
+# --- Plot ---
+simpson_p <- ggplot(alpha_df, aes(x = group, y = Simpson, fill = group)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  scale_fill_manual(values = c(
+    "control_0h"   = "#4477AA",
+    "control_24h"  = "#CC6677"
+  )) +
+  labs(x = NULL, y = "Simpson diversity",
+       title = "Alpha diversity — Simpson Index (skin), European Seabass transport stress") +
+  annotate("text", x = Inf, y = Inf, label = label_simpson,
+           hjust = 1.05, vjust = 1.1, size = 3.5) +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none") 
+
+simpson_p
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/alpha_diversity_simpson.tiff",
+       width = 9, height = 5, dpi = 300)
+
+
+```
+
+#### Chao1
+
+#####Model Chao1
+
+```{r}
+#model
+model_chao1 <- lm(Chao1 ~ group, data = alpha_df)
+summary(model_chao1); #p-value: 0.1734
+anova(model_chao1) #no sign
+
+file_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/model_chao1_results.txt"
+sink(file_path)
+cat("=========================================\n")
+cat("SUMMARY OF CHAO1 REGRESSION MODEL\n")
+cat("=========================================\n\n")
+print(summary(model_chao1))
+
+cat("\n\n=========================================\n")
+cat("ANOVA TABLE FOR CHAO1 MODEL\n")
+cat("=========================================\n\n")
+print(anova(model_chao1))
+sink()
+
+
+###### Assumption checks before stats ############
+# Normality of residuals 
+shapiroChao1 <- shapiro.test(residuals(model_chao1)); shapiroChao1   #0.01329 significant
+shapiro_df <- data.frame(
+  statistic = shapiroChao1$statistic,
+  p_value = shapiroChao1$p.value,
+  method = shapiroChao1$method
+)
+write.csv(shapiro_df,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/shapiro_model_chao1.csv",
+          row.names = FALSE)
+# Visual check
+par(mfrow = c(2, 2))
+plot(model_chao1)   # base R diagnostic plots: residuals vs fitted, Q-Q, scale-location, leverage
+par(mfrow = c(1, 1))
+
+# Or with ggplot for a cleaner QQ plot
+
+modelstats <- ggqqplot(residuals(model_chao1)); modelstats
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/model_chao1_residuals.png",
+       width = 9, height = 6, dpi = 300)
+#Homogeneity of variance
+
+levchao1 <- leveneTest(Chao1 ~ group, data = alpha_df); levchao1 #not 0.4211
+# p < 0.05 = no variances  homogeneous across groups
+write.csv(levchao1,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/levene_model_chao1.csv",
+          row.names = FALSE)
+
+#model_chao1_cov  <- lm(Chao1 ~ group + log(lib_size_trusted), data = alpha_df)
+#summary(model_chao1_cov)
+#anova(model_chao1, model_chao1_cov) # is significance: 1.812e-05 ***
+
+
+#to take into account library depth size: ancova
+fit_chao1_cov <- lm(Chao1 ~ group + log(lib_size_trusted), data = alpha_df)
+p_grp <- Anova(fit_chao1_cov, type = "II")["group", "Pr(>F)"]
+ancova_p <- paste0("ANCOVA (lib adj.): p = ", signif(p_grp, 3), ifelse(p_grp < 0.05, " *", " (ns)")); print(label_chao1)
+#not significant
+write.csv(ancova_p,
+          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/seabass_ancova.csv",
+          row.names = FALSE)
+#since assumptions are not met
+wilcox_chao1 <- wilcox.test(Chao1 ~ group, data = alpha_df)
+wilcox_chao1 #0.02857
+```
+
+##### plot
+
+```{r}
+
+anova_chao1 <- anova(model_chao1)
+p_anova <- anova_chao1["group", "Pr(>F)"]
+
+# Wilcoxon (primary result — residuals violated normality per Shapiro-Wilk)
+p_wilcox <- wilcox_chao1$p.value
+
+sig_mark <- function(p) ifelse(p < 0.05, "*", "ns")
+
+label_chao1 <- paste0(
+  "Wilcoxon: p = ", signif(p_wilcox, 3), " ", sig_mark(p_wilcox), "\n",
+  "ANOVA (ref.): p = ", signif(p_anova, 3), " ", sig_mark(p_anova)
+)
+ann_df <- data.frame(label = label_chao1)
+
+# --- Plot ---
+chao1_p <- ggplot(alpha_df, aes(x = group, y = Chao1, fill = group)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  scale_fill_manual(values = c(
+    "control_0h"   = "#4477AA",
+    "control_24h"  = "#CC6677"
+  )) +
+  labs(x = NULL, y = "Chao1 diversity",
+       title = "Alpha diversity — Chao1 Index (skin), Eurpean Seabass transport stress") +
+  annotate("text", x = Inf, y = Inf, label = label_chao1,
+           hjust = 1.1, vjust = 1.1, size = 3.5) +
+  theme_bw(base_size = 14) +
+  theme(legend.position = "none") 
+
+chao1_p
+
+ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/alpha_diversity_chao1.tiff",
+       width = 9, height = 5, dpi = 300)
+
+
+```
+
+##3.1.1 panel
+
+```{r}
+
+stats_annotations <- data.frame(
+  metric = c("Chao1", "Shannon", "Simpson"),
+  model_label = c(label_chao1, label_shannon, label_simpson),
+  x = Inf,
+  y = Inf
+)
+
+# 3. Reshape and plot
+alpha_df_long <- alpha_df %>%
+  pivot_longer(
+    cols = c("Chao1", "Shannon", "Simpson"),
+    names_to = "metric",
+    values_to = "value"
+  )
+
+alpha_panel <- ggplot(alpha_df_long, aes(x = group, y = value, fill = group)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7) +
+  geom_jitter(width = 0.15, size = 2) +
+  facet_wrap(~ metric, scales = "free_y", ncol = 1) +
+  geom_text(
+    data = stats_annotations,
+    aes(x = x, y = y, label = model_label),
+    inherit.aes = FALSE,
+    hjust = 1.05,
+    vjust = 1.1,
+    size = 3.2
+  ) +
+  scale_fill_manual(values = c(
+    "control_0h"  = "#4477AA",
+    "control_24h" = "#CC6677"
+  )) +
+  labs(
+    x = NULL,
+    y = "Alpha Diversity Value",
+    title = "Alpha Diversity Indices — European Seabass Transport Stress"
+  ) +
+  theme_bw(base_size = 13) +
+  theme(
+    legend.position = "none",
+    strip.background = element_rect(fill = "grey92"),
+    strip.text = element_text(face = "bold", size = 11)
+  )
+
+
+ggsave(
+  filename = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/alpha_diversity_panel.tiff",
+  plot = alpha_panel,
+  width = 9,
+  height = 12, # Scale height to fit 3 plots cleanly
+  dpi = 300
+)
+
+```
+
+## 3.2 Beta Diversity
+
+```{r}
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass"
+  if (!dir.exists(folder_path)) {
+    dir.create(folder_path)
+    cat("Folder created successfully!\n")
+  } else {
+    cat("Folder already exists!\n")
+  }
+```
+
+```{r}
+###### 3.2 Beta Diversity — looped across all question subsets ############
+
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass"
+if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
+
+# --- 1. Scale each subset fresh (TSS relative abundance) ---
+ps_scaled_q1  <- transform_sample_counts(ps_trusted_q1,  function(x) x / sum(x))
+ps_scaled_q2  <- transform_sample_counts(ps_trusted_q2,  function(x) x / sum(x))
+ps_scaled_q3a <- transform_sample_counts(ps_trusted_q3a, function(x) x / sum(x))
+ps_scaled_q3b <- transform_sample_counts(ps_trusted_q3b, function(x) x / sum(x))
+ps_scaled_q4  <- transform_sample_counts(ps_trusted_q4,  function(x) x / sum(x))
+
+#Clean Q3a: drop samples with NA traj_group, refresh factor levels
+
+keep_samples <- !is.na(data.frame(sample_data(ps_scaled_q3a))$traj_group)
+ps_scaled_q3a <- prune_samples(sample_names(ps_scaled_q3a)[keep_samples], ps_scaled_q3a)
+
+meta_q3a <- data.frame(sample_data(ps_scaled_q3a))
+meta_q3a$traj_group <- droplevels(meta_q3a$traj_group)
+sample_data(ps_scaled_q3a) <- sample_data(meta_q3a)
+
+table(data.frame(sample_data(ps_scaled_q3a))$traj_group)  # confirm only 3 expected groups remain
+
+
+# ********** LOOP ************
+
+run_beta_analysis <- function(ps_object, main_factor, question_label,
+                               distance_metric = "bray", method = "PCoA",
+                               folder_path = ".") {
+  
+  metadata <- data.frame(sample_data(ps_object))
+  metadata[[main_factor]] <- as.factor(metadata[[main_factor]])
+  sample_data(ps_object) <- sample_data(metadata)
+  
+  dist_matrix <- phyloseq::distance(ps_object, method = distance_metric)
+  
+  ## --- betadispersion check ---
+  dispersion <- betadisper(dist_matrix, metadata[[main_factor]])
+  disp_test  <- permutest(dispersion, permutations = 999)
+  message(question_label, " — betadispersion p = ",
+          signif(disp_test$tab$`Pr(>F)`[1], 3))
+  
+  disp_df <- as.data.frame(disp_test$tab)
+  disp_df$question <- question_label
+  disp_df$factor   <- main_factor
+  write.csv(disp_df,
+            file.path(folder_path, paste0("betadispersion_", question_label, ".csv")),
+            row.names = TRUE)
+  
+  # per-sample distance-to-centroid (useful for boxplots / spotting outliers)
+  dist_to_centroid <- data.frame(
+    sample   = names(dispersion$distances),
+    group    = dispersion$group,
+    distance = dispersion$distances
+  )
+  write.csv(dist_to_centroid,
+            file.path(folder_path, paste0("betadispersion_distances_", question_label, ".csv")),
+            row.names = FALSE)
+  
+  ##PERMANOVA
+  form <- as.formula(paste("dist_matrix ~", main_factor))
+  permanova <- adonis2(form, data = metadata, permutations = 10000, by = "terms")
+  
+  p_val   <- permanova[main_factor, "Pr(>F)"]
+  r2_val  <- round(permanova[main_factor, "R2"], 3)
+  p_label <- if (p_val < 0.001) "< 0.001" else formatC(p_val, format = "f", digits = 3)
+  
+  write.csv(permanova,
+            file.path(folder_path, paste0("permanova_", question_label, ".csv")))
+  
+  ##pairwise PERMANOVA
+  pairwise_results <- tryCatch(
+    pairwise.adonis2(form, data = metadata, permutations = 10000, p.adjust.m = "BH"),
+    error = function(e) NULL
+  )
+  if (!is.null(pairwise_results)) {
+    pairwise_df <- do.call(rbind, lapply(names(pairwise_results)[-1], function(x) {
+      temp_df <- pairwise_results[[x]]
+      data.frame(Comparison = x, R2 = temp_df[1, "R2"],
+                 F_Model = temp_df[1, "F"], p_value = temp_df[1, "Pr(>F)"])
+    }))
+    write.csv(pairwise_df,
+              file.path(folder_path, paste0("pairwise_", question_label, ".csv")),
+              row.names = FALSE)
+  }
+  
+  ##plot
+  ord_result <- ordinate(ps_object, method = method, distance = distance_metric)
+  
+  levels_f <- levels(metadata[[main_factor]])
+  base_palette <- c("#66C2A5", "#FC8D62", "#8DA0CB", "#E78AC3", "#A6D854", "#FFD92F")
+  color_values <- setNames(base_palette[seq_along(levels_f)], levels_f)
+  
+  plot_ord <- plot_ordination(ps_object, ord_result, color = main_factor) +
+    stat_ellipse(aes(group = !!sym(main_factor), fill = !!sym(main_factor)),
+                 geom = "polygon", type = "t", alpha = 0.1, show.legend = FALSE) +
+    geom_point(size = 4) +
+    theme_classic() +
+    labs(title = paste0(toupper(method), " (", distance_metric, ") — ", question_label),
+         subtitle = paste0(main_factor, ": R2 = ", r2_val, ", p = ", p_label),
+         color = main_factor, fill = main_factor) +
+    scale_color_manual(values = color_values) +
+    scale_fill_manual(values = color_values) +
+    theme(plot.subtitle = element_text(size = 12, face = "italic"),
+          legend.title = element_text(size = 13))
+  
+  ggsave(file.path(folder_path, paste0("ordination_", question_label, "_", method, ".png")),
+         plot = plot_ord, width = 9, height = 6.5, dpi = 300)
+  
+  list(dispersion = disp_test, permanova = permanova,
+       pairwise = pairwise_results, ord = ord_result, plot = plot_ord)
+}
+
+#define factor; only one bc it's already a subset
+
+beta_specs <- list(
+  Q1  = list(ps = ps_scaled_q1,  factor = "time..h."),      # control, transport, 0h vs 24h
+  Q2  = list(ps = ps_scaled_q2,  factor = "health_status"), # thermal, t0 control vs t4 stressed (confounded w/ time)
+  Q3a = list(ps = ps_scaled_q3a, factor = "traj_group"),    # transport trajectory, 3 levels
+  Q3b = list(ps = ps_scaled_q3b, factor = "health_status"), # transport, t24 control vs stressed
+  Q4  = list(ps = ps_scaled_q4,  factor = "temperature")    # thermal, stressed, t4, 3 temps
+)
+
+#run
+
+set.seed(125)
+beta_results <- list()
+
+for (q_name in names(beta_specs)) {
+  spec <- beta_specs[[q_name]]
+  message("Running beta diversity for: ", q_name)
+  beta_results[[q_name]] <- run_beta_analysis(
+    ps_object       = spec$ps,
+    main_factor     = spec$factor,
+    question_label  = q_name,
+    distance_metric = "bray",
+    method          = "PCoA",
+    folder_path     = folder_path
+  )
+}
+
+#Inspect plots
+beta_results$Q1$plot
+beta_results$Q2$plot
+beta_results$Q3a$plot
+beta_results$Q3b$plot
+beta_results$Q4$plot
+
+
+#Summary tables across all questions
+summary_beta <- data.frame(
+  question = names(beta_specs),
+  factor   = sapply(beta_specs, function(x) x$factor),
+  R2       = sapply(names(beta_specs), function(q)
+    round(beta_results[[q]]$permanova[beta_specs[[q]]$factor, "R2"], 3)),
+  p_value  = sapply(names(beta_specs), function(q)
+    signif(beta_results[[q]]$permanova[beta_specs[[q]]$factor, "Pr(>F)"], 3))
+)
+write.csv(summary_beta,
+          file.path(folder_path, "beta_diversity_summary_all_questions.csv"),
+          row.names = FALSE)
+summary_beta
+
+# Betadispersion summary (F / p per question, flagged)
+summary_dispersion <- data.frame(
+  question  = names(beta_specs),
+  factor    = sapply(beta_specs, function(x) x$factor),
+  disp_F    = sapply(names(beta_specs), function(q) signif(beta_results[[q]]$dispersion$tab$F[1], 3)),
+  disp_pval = sapply(names(beta_specs), function(q) signif(beta_results[[q]]$dispersion$tab$`Pr(>F)`[1], 3))
+)
+summary_dispersion$flag <- ifelse(summary_dispersion$disp_pval < 0.05,
+                                   "significant — interpret PERMANOVA cautiously", "ok")
+
+write.csv(summary_dispersion,
+          file.path(folder_path, "betadispersion_summary_all_questions.csv"),
+          row.names = FALSE)
+summary_dispersion
+
+# Quick look at Q2's flagged dispersion
+beta_results$Q2$dispersion
+```
+
+## 3.3 Diff. Abundance Analysis
+
+### Heatmap
+
+```{r}
+
+###### Differential Abundance Analysis — looped across all question subsets ############
+
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass"
+if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
+
+fixed_breaks <- seq(-10, 10, length.out = 201)
+my_colors <- colorRampPalette(c("#28A197", "white", "#D94886"))(200)
+
+
+# ------------ Data Prep.-----------------
+
+
+# Q1: control only, transport, 0h vs 24h -> group = time
+meta_q1 <- data.frame(sample_data(ps_clean_q1))
+meta_q1$deseq_group <- factor(paste0("t", meta_q1$`time..h.`), levels = c("t0", "t24"))
+sample_data(ps_clean_q1) <- sample_data(meta_q1)
+
+# Q2: thermal, control/t0 vs stressed/t4 -> group = health_status
+meta_q2 <- data.frame(sample_data(ps_clean_q2))
+meta_q2$deseq_group <- factor(meta_q2$health_status, levels = c("control", "stressed"))
+sample_data(ps_clean_q2) <- sample_data(meta_q2)
+
+# Q3a: transport trajectory -> group = traj_group (already built earlier)
+meta_q3a <- data.frame(sample_data(ps_clean_q3a))
+keep_q3a <- !is.na(meta_q3a$traj_group)
+ps_clean_q3a <- prune_samples(sample_names(ps_clean_q3a)[keep_q3a], ps_clean_q3a)
+meta_q3a <- data.frame(sample_data(ps_clean_q3a))
+meta_q3a$deseq_group <- droplevels(factor(meta_q3a$traj_group,
+                                    levels = c("baseline_0h", "stressed_4h", "stressed_24h")))
+sample_data(ps_clean_q3a) <- sample_data(meta_q3a)
+
+# Q3b: transport, t24 only, control vs stressed -> group = health_status
+meta_q3b <- data.frame(sample_data(ps_clean_q3b))
+meta_q3b$deseq_group <- factor(meta_q3b$health_status, levels = c("control", "stressed"))
+sample_data(ps_clean_q3b) <- sample_data(meta_q3b)
+
+# Q4: thermal, stressed, t4, temperature -> group = temperature
+meta_q4 <- data.frame(sample_data(ps_clean_q4))
+meta_q4$deseq_group <- factor(paste0("t", meta_q4$temperature),
+                               levels = c("t19", "t23", "t27"))
+sample_data(ps_clean_q4) <- sample_data(meta_q4)
+
+
+# ****** LOOP ******
+
+run_deseq_analysis <- function(ps_object, question_label, taxrank = "Genus",
+                                folder_path = ".", fitType = "local") {
+  
+  ps_taxa <- aggregate_taxa(ps_object, level = taxrank)
+  sam_df <- data.frame(sample_data(ps_taxa), stringsAsFactors = FALSE)
+  
+  group_levels <- levels(sam_df$deseq_group)
+  ref_level <- group_levels[1]
+  
+  message(question_label, " — group counts:")
+  print(table(sam_df$deseq_group))
+  
+  # build count matrix
+  count_mat <- as(otu_table(ps_taxa), "matrix")
+  if (!taxa_are_rows(ps_taxa)) count_mat <- t(count_mat)
+  storage.mode(count_mat) <- "integer"
+  sam_df <- sam_df[colnames(count_mat), , drop = FALSE]
+  
+  dds <- DESeqDataSetFromMatrix(
+    countData = count_mat,
+    colData   = sam_df,
+    design    = ~ deseq_group
+  )
+  
+  dds <- DESeq(dds, fitType = fitType, quiet = TRUE)
+  message(question_label, " — available coefficients: ",
+          paste(resultsNames(dds), collapse = ", "))
+  
+  # contrasts: every non-reference level vs reference
+  other_levels <- setdiff(group_levels, ref_level)
+  res_by_contrast <- list()
+  all_results_list <- list()
+  
+  for (lvl in other_levels) {
+    contrast_name <- lvl
+    res <- results(dds, contrast = c("deseq_group", lvl, ref_level), cooksCutoff = FALSE)
+    res_df <- as.data.frame(res)
+    res_by_contrast[[contrast_name]] <- res_df
+    
+    res_df_full <- res_df
+    res_df_full$Taxon <- rownames(res_df_full)
+    res_df_full$contrast <- paste0(contrast_name, "_vs_", ref_level)
+    res_df_full$significant <- ifelse(!is.na(res_df_full$padj) & res_df_full$padj < 0.05, "yes", "no")
+    res_df_full <- res_df_full[, c("contrast", "Taxon", "baseMean", "log2FoldChange",
+                                    "lfcSE", "stat", "pvalue", "padj", "significant")]
+    all_results_list[[contrast_name]] <- res_df_full
+    
+    message(question_label, ": ", contrast_name, " vs ", ref_level,
+            " — significant ", taxrank, "a: ",
+            sum(!is.na(res_df$padj) & res_df$padj < 0.05))
+  }
+  
+  full_results_df <- do.call(rbind, all_results_list)
+  write.csv(full_results_df,
+            file.path(folder_path, paste0("deseq2_full_results_", question_label, ".csv")),
+            row.names = FALSE)
+  
+  # ---- build combined LFC / padj matrices across all contrasts ----
+  all_taxa <- Reduce(union, lapply(res_by_contrast, rownames))
+  
+  mat_lfc  <- sapply(other_levels, function(cn) res_by_contrast[[cn]][all_taxa, "log2FoldChange"])
+  mat_padj <- sapply(other_levels, function(cn) res_by_contrast[[cn]][all_taxa, "padj"])
+  mat_lfc  <- as.matrix(mat_lfc);  rownames(mat_lfc)  <- all_taxa
+  mat_padj <- as.matrix(mat_padj); rownames(mat_padj) <- all_taxa
+  
+  mat_lfc[is.na(mat_lfc)]   <- 0
+  mat_padj[is.na(mat_padj)] <- 1
+  
+  sig_mask <- apply(mat_padj, 1, function(x) any(x < 0.05, na.rm = TRUE))
+  mat_filtered <- mat_lfc[sig_mask, , drop = FALSE]
+  mat_filtered_padj <- mat_padj[sig_mask, , drop = FALSE]
+  
+  message(question_label, " — total ", taxrank, "a significant in at least one contrast: ",
+          nrow(mat_filtered))
+  
+  if (nrow(mat_filtered) == 0) {
+    message(question_label, " — no significant taxa, skipping heatmap.")
+    return(list(dds = dds, results = full_results_df, heatmap_matrix = NULL))
+  }
+  
+  max_abs_lfc <- apply(mat_filtered, 1, function(x) max(abs(x)))
+  top_rows <- order(max_abs_lfc, decreasing = TRUE)[1:min(30, nrow(mat_filtered))]
+  
+  mat_top <- as.matrix(mat_filtered[top_rows, , drop = FALSE])
+  mat_top_padj <- as.matrix(mat_filtered_padj[top_rows, , drop = FALSE])
+  
+  original_taxa_names <- rownames(mat_top)
+  clean_names <- sapply(original_taxa_names, function(x) {
+    if (grepl("_", x)) {
+      parts <- unlist(strsplit(x, "_"))
+      n <- length(parts)
+      return(paste(parts[max(1, n - 3):n], collapse = "_"))
+    } else { return(x) }
+  })
+  rownames(mat_top) <- clean_names
+  rownames(mat_top_padj) <- clean_names
+  
+  overall_trend <- rowMeans(mat_top)
+  sort_order <- order(overall_trend, decreasing = TRUE)
+  mat_top <- mat_top[sort_order, , drop = FALSE]
+  mat_top_padj <- mat_top_padj[sort_order, , drop = FALSE]
+  original_taxa_names <- original_taxa_names[sort_order]
+  
+  tp_df <- data.frame(
+    Original_Taxa = original_taxa_names,
+    Cleaned_Taxa  = rownames(mat_top),
+    mat_top,
+    check.names = FALSE
+  )
+  colnames(tp_df)[3:ncol(tp_df)] <- paste0(other_levels, "_log2FC")
+  write.csv(tp_df,
+            file.path(folder_path, paste0("diff_ab_", question_label, ".csv")),
+            row.names = FALSE)
+  
+  col_labels <- paste0(other_levels, " vs ", ref_level)
+  colnames(mat_top) <- col_labels
+  
+  n_rows <- nrow(mat_top)
+  cellheight_dynamic  <- if (n_rows <= 10) 22 else if (n_rows <= 20) 18 else 14
+  fontsize_row_dynamic <- if (n_rows <= 10) 14 else if (n_rows <= 20) 12 else 10
+  
+  pheatmap(
+    mat_top,
+    color          = my_colors,
+    breaks         = fixed_breaks,
+    cluster_rows   = FALSE,
+    cluster_cols   = FALSE,
+    treeheight_row = 0,
+    cellwidth      = 60,
+    cellheight     = cellheight_dynamic,
+    angle_col      = 45,
+    fontsize_col   = 14,
+    fontsize_row   = fontsize_row_dynamic,
+    main           = paste0("Significant ", taxrank, " — ", question_label),
+    border_color   = "grey50",
+    filename       = file.path(folder_path, paste0("heatmap_", question_label, ".png")),
+    width          = 8,
+    height         = max(6, 4 + n_rows * 0.3)
+  )
+  
+  list(dds = dds, results = full_results_df, heatmap_matrix = mat_top)
+}
+
+
+# ---- Define specs for each question ---
+
+deseq_specs <- list(
+  Q1  = ps_clean_q1,
+  Q2  = ps_clean_q2,
+  Q3a = ps_clean_q3a,
+  Q3b = ps_clean_q3b,
+  Q4  = ps_clean_q4
+)
+
+
+# --- Run loop ---
+
+deseq_results <- list()
+
+for (q_name in names(deseq_specs)) {
+  message("=== Running DESeq2 for: ", q_name, " ===")
+  deseq_results[[q_name]] <- run_deseq_analysis(
+    ps_object      = deseq_specs[[q_name]],
+    question_label = q_name,
+    taxrank        = "Genus",
+    folder_path    = folder_path
+  )
+}
+
+
+# --- Summary ---
+
+summary_deseq <- data.frame(
+  question = names(deseq_specs),
+  n_significant_taxa = sapply(names(deseq_specs), function(q) {
+    if (is.null(deseq_results[[q]]$heatmap_matrix)) return(0)
+    nrow(deseq_results[[q]]$heatmap_matrix)
+  })
+)
+write.csv(summary_deseq, file.path(folder_path, "deseq2_summary_all_questions.csv"), row.names = FALSE)
+summary_deseq
+
+```
+
+### Volcano plot
+
+```{r}
+###### Volcano plots — looped across all question subsets ############
+
+folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass"
+padj_threshold <- 0.05
+lfc_threshold  <- 1
+
+make_volcano <- function(full_results_df, folder_path, question_label,
+                          taxon_col = "Taxon", title_suffix = NULL) {
+  
+  if (is.null(full_results_df) || nrow(full_results_df) == 0) {
+    message(question_label, " — no results available, skipping volcano plot.")
+    return(NULL)
+  }
+  
+  volcano_data <- full_results_df
+  volcano_data <- volcano_data[!is.na(volcano_data$padj), ]
+  
+  if (nrow(volcano_data) == 0) {
+    message(question_label, " — all padj are NA, skipping volcano plot.")
+    return(NULL)
+  }
+  
+  # 1. Categorize significance for coloring
+  volcano_data$Expression <- "Not Significant"
+  volcano_data$Expression[volcano_data$log2FoldChange >= lfc_threshold & volcano_data$padj < padj_threshold] <- "Up"
+  volcano_data$Expression[volcano_data$log2FoldChange <= -lfc_threshold & volcano_data$padj < padj_threshold] <- "Down"
+  volcano_data$Expression <- factor(volcano_data$Expression, levels = c("Up", "Down", "Not Significant"))
+  
+  # 2. Clean up taxon names for plotting
+  volcano_data$Clean_Taxon <- sapply(volcano_data[[taxon_col]], function(x) {
+    if (grepl("_", x)) {
+      parts <- unlist(strsplit(x, "_"))
+      n <- length(parts)
+      return(paste(parts[max(1, n - 3):n], collapse = "_"))
+    } else { return(x) }
+  })
+  
+  # 3. Top 5 most significant taxa per contrast to label
+  top_labels <- volcano_data %>%
+    filter(Expression != "Not Significant") %>%
+    group_by(contrast) %>%
+    slice_min(padj, n = 5)
+  
+  # 4. Derive contrast order dynamically (no hardcoding — varies by question)
+  contrast_order <- unique(volcano_data$contrast)
+  volcano_data$contrast <- factor(volcano_data$contrast, levels = contrast_order)
+  if (nrow(top_labels) > 0) {
+    top_labels$contrast <- factor(top_labels$contrast, levels = contrast_order)
+  }
+  
+  plot_title <- if (!is.null(title_suffix)) {
+    paste0("Volcano Plot: ", title_suffix)
+  } else {
+    paste0("Volcano Plot — ", question_label)
+  }
+  
+  p_volcano <- ggplot(volcano_data, aes(x = log2FoldChange, y = -log10(padj), color = Expression)) +
+    geom_point(alpha = 0.7, size = 1.5) +
+    scale_color_manual(values = c("Up" = "#D94886", "Down" = "#28A197", "Not Significant" = "grey80")) +
+    geom_vline(xintercept = c(-lfc_threshold, lfc_threshold), col = "black", linetype = "dashed", alpha = 0.4) +
+    geom_hline(yintercept = -log10(padj_threshold), col = "black", linetype = "dashed", alpha = 0.4) +
+    geom_text_repel(data = top_labels, aes(label = Clean_Taxon), size = 3.5,
+                     show.legend = FALSE, max.overlaps = 20, color = "black") +
+    theme_minimal() +
+    labs(
+      title = plot_title,
+      x = "log2 Fold Change",
+      y = "-log10(Adjusted P-value)",
+      color = "Status"
+    ) +
+    facet_wrap(~ contrast, scales = "free_x") +
+    theme(
+      legend.position = "bottom",
+      strip.text = element_text(size = 12, face = "bold"),
+      plot.title = element_text(size = 14, face = "bold", hjust = 0.5)
+    )
+  
+  n_contrasts <- length(contrast_order)
+  plot_width <- max(6, 6 * n_contrasts)  # scale width by number of facets
+  
+  ggsave(
+    file.path(folder_path, paste0("volcano_plot_", question_label, ".png")),
+    p_volcano, width = plot_width, height = 7, dpi = 300
+  )
+  
+  return(p_volcano)
+}
+
+#Run loop
+
+title_suffixes <- list(
+  Q1  = "Control 0h vs 24h (Transport)",
+  Q2  = "Control vs Stressed at 4h (Thermal)",
+  Q3a = "Transport Trajectory (Baseline -> Stress)",
+  Q3b = "Control vs Stressed at 24h (Transport)",
+  Q4  = "Temperature Effect Under Stress (Thermal)"
+)
+
+volcano_plots <- list()
+
+for (q_name in names(deseq_results)) {
+  message("=== Volcano plot for: ", q_name, " ===")
+  volcano_plots[[q_name]] <- make_volcano(
+    full_results_df = deseq_results[[q_name]]$results,
+    folder_path      = folder_path,
+    question_label   = q_name,
+    taxon_col        = "Taxon",
+    title_suffix     = title_suffixes[[q_name]]
+  )
+}
+
+# Inspect
+volcano_plots$Q1
+volcano_plots$Q2
+volcano_plots$Q3a
+volcano_plots$Q3b
+volcano_plots$Q4 
+  
+```
