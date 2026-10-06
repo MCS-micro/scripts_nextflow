@@ -1,0 +1,4 @@
+tool,db_name,db_params,db_type,db_path
+diamond,dbi,,short,/share/data03/DBs/DB_NR/nr.dmnd
+kraken2,db2,--quick,short,/share/data05/gthemudo/a2s/mapafish/bd/k2_pluspf_20260226.tar.gz
+centrifuge,db2,,short,/share/data05/gthemudo/a2s/mapafish/bd/p_compressed_2018_4_15.tar.gz
