@@ -1,0 +1,654 @@
+Jun-22 16:24:05.712 [main] DEBUG nextflow.cli.Launcher - $> nextflow run nf-core/taxprofiler -r 1.2.6 -c /projects/F202415445PEXF1/taxprofiler_nf.config -profile singularity,host_removal -resume --input /projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv --databases /projects/F202415445PEXF1/bd/databases.csv --outdir /projects/F202415445PEXF1/analise/seed_results --perform_shortread_qc --perform_shortread_hostremoval --hostremoval_reference /projects/F202415445PEXF1/genomes/GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz --perform_runmerging --save_analysis_ready_reads
+Jun-22 16:24:05.889 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 25.10.2
+Jun-22 16:24:06.020 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home/mcsantos/.nextflow/plugins; core-plugins: nf-amazon@3.4.2,nf-azure@1.20.2,nf-cloudcache@0.5.0,nf-codecommit@0.5.0,nf-console@1.3.0,nf-google@1.23.3,nf-k8s@1.2.2,nf-tower@1.17.3,nf-wave@1.16.1
+Jun-22 16:24:06.080 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Jun-22 16:24:06.082 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Jun-22 16:24:06.085 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.12.0 in 'deployment' mode
+Jun-22 16:24:06.103 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+Jun-22 16:24:06.116 [main] DEBUG nextflow.scm.ProviderConfig - Using SCM config path: /home/mcsantos/.nextflow/scm
+Jun-22 16:24:06.863 [main] DEBUG nextflow.scm.AssetManager - Git config: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/.git/config; branch: master; remote: origin; url: https://github.com/nf-core/taxprofiler.git
+Jun-22 16:24:06.893 [main] DEBUG nextflow.scm.RepositoryFactory - Found Git repository result: [RepositoryFactory]
+Jun-22 16:24:06.915 [main] DEBUG nextflow.scm.AssetManager - Git config: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/.git/config; branch: master; remote: origin; url: https://github.com/nf-core/taxprofiler.git
+Jun-22 16:24:07.534 [main] DEBUG nextflow.config.ConfigBuilder - Found config base: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/nextflow.config
+Jun-22 16:24:07.537 [main] DEBUG nextflow.config.ConfigBuilder - User config file: /projects/F202415445PEXF1/taxprofiler_nf.config
+Jun-22 16:24:07.538 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/nextflow.config
+Jun-22 16:24:07.540 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /projects/F202415445PEXF1/taxprofiler_nf.config
+Jun-22 16:24:07.553 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `singularity,host_removal`
+Jun-22 16:24:08.410 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `singularity,host_removal`
+Jun-22 16:24:08.469 [main] DEBUG nextflow.config.ConfigBuilder - Available config profiles: [apptainer, test_minimal, test_malt, metaval, wave, docker, test_fastp, test_motus, arm64, charliecloud, conda, singularity, test_prinseqplusplus, test_nopreprocessing, test_noprofiling, podman, emulate_amd64, debug, test, gpu, host_removal, shifter, test_krakenuniq, test_alternativepreprocessing, mamba, test_falco, test_bbduk, test_full]
+Jun-22 16:24:08.521 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins declared=[nf-schema@2.5.1]
+Jun-22 16:24:08.522 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
+Jun-22 16:24:08.522 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[nf-schema@2.5.1]
+Jun-22 16:24:08.523 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-schema version: 2.5.1
+Jun-22 16:24:08.621 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-schema@2.5.1' resolved
+Jun-22 16:24:08.622 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-schema@2.5.1'
+Jun-22 16:24:08.684 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-schema@2.5.1
+Jun-22 16:24:08.733 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /home/mcsantos/.nextflow/secrets/store.json
+Jun-22 16:24:08.736 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@3fb450d7] - activable => nextflow.secret.LocalSecretsProvider@3fb450d7
+Jun-22 16:24:08.738 [main] DEBUG nextflow.cli.CmdRun - Enabling nextflow strict mode
+Jun-22 16:24:08.742 [main] DEBUG nextflow.cli.CmdRun - Applied DSL=2 by global default
+Jun-22 16:24:08.743 [main] DEBUG nextflow.cli.CmdRun - Launching `https://github.com/nf-core/taxprofiler` [confident_leibniz] DSL2 - revision: 3c3fb68033 [1.2.6]
+Jun-22 16:24:08.782 [main] DEBUG nextflow.Session - Session UUID: 4ed8a4fa-064f-429f-869b-d8429478b8ef
+Jun-22 16:24:08.782 [main] DEBUG nextflow.Session - Run name: confident_leibniz
+Jun-22 16:24:08.782 [main] DEBUG nextflow.Session - Executor pool size: 128
+Jun-22 16:24:08.789 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
+Jun-22 16:24:08.792 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=384; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Jun-22 16:24:08.954 [main] DEBUG nextflow.cli.CmdRun - 
+  Version: 25.10.2 build 10555
+  Created: 28-11-2025 19:24 UTC (19:24 WEST)
+  System: Linux 4.18.0-348.el8.0.2.x86_64
+  Runtime: Groovy 4.0.28 on OpenJDK 64-Bit Server VM 25+36-LTS
+  Encoding: UTF-8 (UTF-8)
+  Process: 3029139@cnx044.deucalion.macc.fccn.pt [10.2.1.44]
+  CPUs: 128 - Mem: 7.6 GB (6.9 GB) - Swap: 0 (0)
+Jun-22 16:24:09.009 [main] DEBUG nextflow.Session - Work-dir: /projects/F202415445PEXF1/work [lustre]
+Jun-22 16:24:09.012 [main] DEBUG nextflow.Session - Script base path does not exist or is not a directory: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/bin
+Jun-22 16:24:09.020 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[]
+Jun-22 16:24:09.059 [main] DEBUG nextflow.Session - Observer factory (v2): LinObserverFactory
+Jun-22 16:24:09.061 [main] DEBUG nextflow.Session - Observer factory (v2): DefaultObserverFactory
+Jun-22 16:24:09.072 [main] DEBUG nextflow.Session - Observer factory (v2): ValidationObserverFactory
+Jun-22 16:24:09.151 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+Jun-22 16:24:09.159 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 129; maxThreads: 1000
+Jun-22 16:24:09.431 [main] DEBUG nextflow.Session - Session start
+Jun-22 16:24:09.439 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow started -- trace file: /projects/F202415445PEXF1/analise/seed_results/pipeline_info/execution_trace_2026-06-22_16-24-07.txt
+Jun-22 16:24:09.556 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
+Jun-22 16:24:10.275 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Jun-22 16:24:10.384 [main] DEBUG n.validation.config.ValidationConfig - Set `validation.monochromeLogs` to false
+Jun-22 16:24:10.386 [main] DEBUG n.validation.config.ValidationConfig - Added the following parameters to the ignored parameters: [genomes]
+Jun-22 16:24:10.837 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-schema
+Jun-22 16:24:10.838 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-schema
+Jun-22 16:24:10.838 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Jun-22 16:24:10.841 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Jun-22 16:24:10.842 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [samplesheetToList:samplesheetToList]; plugin Id: nf-schema
+Jun-22 16:24:10.842 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Jun-22 16:24:16.010 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-schema
+Jun-22 16:24:16.011 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-schema
+Jun-22 16:24:16.012 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Jun-22 16:24:16.014 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Jun-22 16:24:16.014 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [samplesheetToList:samplesheetToList]; plugin Id: nf-schema
+Jun-22 16:24:16.015 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Jun-22 16:24:16.264 [main] INFO  nextflow.Nextflow - 
+-[2m----------------------------------------------------[0m-
+                                        [0;32m,--.[0;30m/[0;32m,-.[0m
+[0;34m        ___     __   __   __   ___     [0;32m/,-._.--~'[0m
+[0;34m  |\ | |__  __ /  ` /  \ |__) |__         [0;33m}  {[0m
+[0;34m  | \| |       \__, \__/ |  \ |___     [0;32m\`-._,-`-,[0m
+                                        [0;32m`._,._,'[0m
+[0;35m  nf-core/taxprofiler 1.2.6[0m
+-[2m----------------------------------------------------[0m-
+
+Jun-22 16:24:16.580 [main] INFO  nextflow.Nextflow - [1mInput/output options[0m
+  [0;34minput                        : [0;32m/projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv[0m
+  [0;34mdatabases                    : [0;32m/projects/F202415445PEXF1/bd/databases.csv[0m
+  [0;34moutdir                       : [0;32m/projects/F202415445PEXF1/analise/seed_results[0m
+
+[1mPreprocessing short-read QC options[0m
+  [0;34mperform_shortread_qc         : [0;32mtrue[0m
+
+[1mPreprocessing host removal options[0m
+  [0;34mperform_shortread_hostremoval: [0;32mtrue[0m
+  [0;34mhostremoval_reference        : [0;32m/projects/F202415445PEXF1/genomes/GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz[0m
+
+[1mPreprocessing run merging options[0m
+  [0;34mperform_runmerging           : [0;32mtrue[0m
+
+[1mGeneric options[0m
+  [0;34mtrace_report_suffix          : [0;32m2026-06-22_16-24-07[0m
+
+[1mCore Nextflow options[0m
+  [0;34mrevision                     : [0;32m1.2.6[0m
+  [0;34mrunName                      : [0;32mconfident_leibniz[0m
+  [0;34mcontainerEngine              : [0;32msingularity[0m
+  [0;34mlaunchDir                    : [0;32m/projects/F202415445PEXF1[0m
+  [0;34mworkDir                      : [0;32m/projects/F202415445PEXF1/work[0m
+  [0;34mprojectDir                   : [0;32m/home/mcsantos/.nextflow/assets/nf-core/taxprofiler[0m
+  [0;34muserName                     : [0;32mmcsantos[0m
+  [0;34mprofile                      : [0;32msingularity,host_removal[0m
+  [0;34mconfigFiles                  : [0;32m/home/mcsantos/.nextflow/assets/nf-core/taxprofiler/nextflow.config, /projects/F202415445PEXF1/taxprofiler_nf.config[0m
+
+!! Only displaying parameters that differ from the pipeline defaults !!
+-[2m----------------------------------------------------[0m-
+Jun-22 16:24:16.581 [main] INFO  nextflow.Nextflow - 
+* The pipeline
+    https://doi.org/10.1101/2023.10.20.563221
+
+* The nf-core framework
+    https://doi.org/10.1038/s41587-020-0439-x
+
+* Software dependencies
+    https://github.com/nf-core/taxprofiler/blob/master/CITATIONS.md
+
+Jun-22 16:24:16.651 [main] DEBUG n.v.parameters.ParameterValidator - Starting parameters validation
+Jun-22 16:24:17.287 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /projects/F202415445PEXF1/bd/databases.csv
+Jun-22 16:24:17.549 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file '/projects/F202415445PEXF1/bd/databases.csv' passed!
+Jun-22 16:24:17.552 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv
+Jun-22 16:24:17.636 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file '/projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv' passed!
+Jun-22 16:24:17.690 [main] WARN  n.v.logging.ValidationLogger - The following invalid input values have been detected:
+
+* --save_analysis_ready_reads: true
+
+
+Jun-22 16:24:17.702 [main] DEBUG n.v.parameters.ParameterValidator - Finishing parameters validation
+Jun-22 16:24:18.046 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+Jun-22 16:24:18.048 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:UNTAR` matches process NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+Jun-22 16:24:18.061 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.061 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.072 [main] DEBUG nextflow.executor.Executor - [warm up] executor > slurm
+Jun-22 16:24:18.077 [main] DEBUG n.processor.TaskPollingMonitor - Creating task monitor for executor 'slurm' > capacity: 100; pollInterval: 5s; dumpInterval: 5m 
+Jun-22 16:24:18.078 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: slurm)
+Jun-22 16:24:18.080 [main] DEBUG n.executor.AbstractGridExecutor - Creating executor 'slurm' > queue-stat-interval: 1m
+Jun-22 16:24:18.095 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.121 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+Jun-22 16:24:18.124 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQC` matches process NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+Jun-22 16:24:18.129 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.129 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.130 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.141 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_SINGLE
+Jun-22 16:24:18.142 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTP_SINGLE` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_SINGLE
+Jun-22 16:24:18.148 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.148 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.148 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_SINGLE': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.156 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED
+Jun-22 16:24:18.157 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTP_PAIRED` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED
+Jun-22 16:24:18.161 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.162 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.162 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.177 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED
+Jun-22 16:24:18.177 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQC` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED
+Jun-22 16:24:18.190 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQC_PROCESSED` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED
+Jun-22 16:24:18.195 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.195 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.196 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.205 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD
+Jun-22 16:24:18.205 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BOWTIE2_BUILD` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD
+Jun-22 16:24:18.209 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.209 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.209 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.217 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN
+Jun-22 16:24:18.217 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BOWTIE2_ALIGN` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN
+Jun-22 16:24:18.221 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.221 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.221 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.229 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX
+Jun-22 16:24:18.230 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:SAMTOOLS_INDEX` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX
+Jun-22 16:24:18.233 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.233 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.233 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.243 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS
+Jun-22 16:24:18.244 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:SAMTOOLS_STATS` matches process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS
+Jun-22 16:24:18.248 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.248 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.248 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.261 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS
+Jun-22 16:24:18.262 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:CAT_FASTQ` matches process NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS
+Jun-22 16:24:18.263 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:MERGE_RUNS` matches process NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS
+Jun-22 16:24:18.266 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.266 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.266 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.428 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC
+Jun-22 16:24:18.430 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:MULTIQC` matches process NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC
+Jun-22 16:24:18.432 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: slurm
+Jun-22 16:24:18.432 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'slurm'
+Jun-22 16:24:18.433 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC': maxForks=0; fair=false; array=0
+Jun-22 16:24:18.453 [main] DEBUG nextflow.Session - Config process names validation disabled as requested
+Jun-22 16:24:18.457 [main] DEBUG nextflow.Session - Igniting dataflow network (34)
+Jun-22 16:24:18.457 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_SINGLE
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS
+Jun-22 16:24:18.458 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS
+Jun-22 16:24:18.464 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC
+Jun-22 16:24:18.466 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
+  Script_580731b654d6198d: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/megan/rma2info/main.nf
+  Script_35ce3bb82354ee09: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/ganon/report/main.nf
+  Script_e9a768d67897c677: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/kaiju/kaiju2table/main.nf
+  Script_a0b4df308a893f81: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/metaphlan/metaphlan/main.nf
+  Script_3ff72e26fdce4851: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/nonpareil/nonpareilcurvesr/main.nf
+  Script_b11e267fbc222249: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/krakentools/kreport2krona/main.nf
+  Script_688121a32534d1f1: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/prinseqplusplus/main.nf
+  Script_89e855d3f71aff1f: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/visualization_krona.nf
+  Script_a5e43a9616ce379d: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/shortread_preprocessing.nf
+  Script_1643cd40eddb2dcb: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/centrifuge/centrifuge/main.nf
+  Script_06fda78357024c08: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/longread_hostremoval.nf
+  Script_9e61b79b569950a4: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/fastqc/main.nf
+  Script_a780234b47eb3af3: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/gunzip/main.nf
+  Script_4d9521eff850ef17: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/krona/ktimporttaxonomy/main.nf
+  Script_57cb67e37d725c0d: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/krona/ktimporttext/main.nf
+  Script_07719c64c87d7acf: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/standardisation_profiles.nf
+  Script_325caa881dec42e2: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/porechop/abi/main.nf
+  Script_99472d6aa6f45c35: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/samtools/fastq/main.nf
+  Script_2a3123de5fac596c: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/untar/main.nf
+  Script_76f9041d9ade3f9f: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/malt/run/main.nf
+  Script_b7c1ee87598bf1e0: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/krakenuniq/preloadedkrakenuniq/main.nf
+  Script_3638011c9808828b: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/falco/main.nf
+  Script_91dc0e2bf71ccbd5: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/samtools/index/main.nf
+  Script_fd4ce9d483f47fbf: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/diamond/blastx/main.nf
+  Script_afc4fc062ddd5fec: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/nonpareil.nf
+  Script_c1d8d98529efafbb: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/bowtie2/align/main.nf
+  Script_85ee399a15460323: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/kmcp/profile/main.nf
+  Script_82ee5691354bfa51: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/bracken/bracken/main.nf
+  Script_ded2a7093ebd0749: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/samtools/view/main.nf
+  Script_c02b1fb65911905c: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/taxpasta/standardise/main.nf
+  Script_134e90019f9f87ec: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/multiqc/main.nf
+  Script_8c6cd303ae812c8b: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/minimap2/align/main.nf
+  Script_bd916c2261039f53: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/shortread_complexityfiltering.nf
+  Script_1378ad3d2fa0e999: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/main.nf
+  Script_e7ba334f78f9495c: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/local/krona_cleanup.nf
+  Script_b19a2856c95de23c: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/samtools/stats/main.nf
+  Script_a87135d0f460e6ce: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/profiling.nf
+  Script_1926d0fcefb4d542: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/motus/profile/main.nf
+  Script_f2c44f664d240f01: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/shortread_fastp.nf
+  Script_60ebceeed72f5693: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/ganon/table/main.nf
+  Script_80eec337e304f7e4: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/nonpareil/nonpareil/main.nf
+  Script_e56af4e74a72fd3c: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/nonpareil/set/main.nf
+  Script_4e51b53ff7a33a0f: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/bbmap/bbduk/main.nf
+  Script_41bd0f9820609141: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/kraken2/kraken2/main.nf
+  Script_f93ae1b28ada1448: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/adapterremoval/main.nf
+  Script_eee2828e27cd2d0a: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/local/kraken2_standard_report.nf
+  Script_40116f323c6ad0c6: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/minimap2/index/main.nf
+  Script_fde59658c49abbd9: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/centrifuge/kreport/main.nf
+  Script_5c2449b67f50a876: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/kaiju/kaiju/main.nf
+  Script_3998212310dae98b: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/nonpareil/curve/main.nf
+  Script_a00d27839be80c01: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/bracken/combinebrackenoutputs/main.nf
+  Script_f5b64176d9a6b718: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/shortread_hostremoval.nf
+  Script_3234366649af58ab: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/longread_filtering.nf
+  Script_4f612cfd8c52e8cd: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/nf-core/utils_nextflow_pipeline/main.nf
+  Script_c0d5b8bfa549d36a: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/porechop/porechop/main.nf
+  Script_34bb0ebf41e831b0: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/kaiju/kaiju2krona/main.nf
+  Script_029dc9a3afba34cb: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/filtlong/main.nf
+  Script_b355087dc9d365d0: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/fastp/main.nf
+  Script_e35aeb318b66fc04: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/utils_nfcore_taxprofiler_pipeline/main.nf
+  Script_1da8f76648124a72: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/longread_adapterremoval.nf
+  Script_5977f542cd315b9b: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/nf-core/utils_nfcore_pipeline/main.nf
+  Script_f236c00f8bab21e8: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/metaphlan/mergemetaphlantables/main.nf
+  Script_ec1daa6037d5f73e: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/nanoq/main.nf
+  Script_e6eaaab3947e46fe: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/longread_preprocessing.nf
+  Script_ba3dee804d95fe94: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/krakentools/combinekreports/main.nf
+  Script_8e76819e5c540da2: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/taxpasta/merge/main.nf
+  Script_4779b6382e5427ab: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/cat/fastq/main.nf
+  Script_053a4f981e60653f: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/bowtie2/build/main.nf
+  Script_815095cae2e55f35: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/motus/merge/main.nf
+  Script_1a2037a6183f7e1a: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/nf-core/utils_nfschema_plugin/main.nf
+  Script_7c7b55d28029b1cf: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/ganon/classify/main.nf
+  Script_315276634d38e207: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/subworkflows/local/shortread_adapterremoval.nf
+  Script_0b85c21f8ba6c74b: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/workflows/taxprofiler.nf
+  Script_a8789a5d9b4b681b: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/modules/nf-core/kmcp/search/main.nf
+Jun-22 16:24:18.466 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
+Jun-22 16:24:18.466 [main] DEBUG nextflow.Session - Session await
+Jun-22 16:24:18.582 [Actor Thread 121] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 1; slices: 1; internal sort time: 0.001 s; external sort time: 0.013 s; total time: 0.014 s
+Jun-22 16:24:18.583 [Actor Thread 122] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 1; slices: 1; internal sort time: 0.001 s; external sort time: 0.013 s; total time: 0.014 s
+Jun-22 16:24:18.584 [Actor Thread 121] DEBUG nextflow.file.FileCollector - >> temp file exists? false
+Jun-22 16:24:18.584 [Actor Thread 122] DEBUG nextflow.file.FileCollector - >> temp file exists? false
+Jun-22 16:24:18.584 [Actor Thread 123] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b41b403e81883126c3227fc45840015538e8e2212f13abc9ae84e4b98891d51c/data; path=/projects/F202415445PEXF1/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-b4-b41b403e81883126c3227fc45840015538e8e2212f13abc9ae84e4b98891d51c-data.img
+Jun-22 16:24:18.584 [Actor Thread 129] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://depot.galaxyproject.org/singularity/fastqc:0.12.1--hdfd78af_0; path=/projects/F202415445PEXF1/singularity_cache/depot.galaxyproject.org-singularity-fastqc-0.12.1--hdfd78af_0.img
+Jun-22 16:24:18.584 [Actor Thread 116] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/88/889a182b8066804f4799f3808a5813ad601381a8a0e3baa4ab8d73e739b97001/data; path=/projects/F202415445PEXF1/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-88-889a182b8066804f4799f3808a5813ad601381a8a0e3baa4ab8d73e739b97001-data.img
+Jun-22 16:24:18.585 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/F202415445PEXF1/work/collect-file/55d5a5769c2eed6d577e60a6fa1aec0e
+Jun-22 16:24:18.585 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/F202415445PEXF1/work/collect-file/a83a68656c4d5e3f4273b1eba0a27e99
+Jun-22 16:24:18.592 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/F202415445PEXF1/work/collect-file/55d5a5769c2eed6d577e60a6fa1aec0e
+Jun-22 16:24:18.592 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/F202415445PEXF1/work/collect-file/a83a68656c4d5e3f4273b1eba0a27e99
+Jun-22 16:24:18.603 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-17526220471559483169
+Jun-22 16:24:18.603 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-14406351883895261363
+Jun-22 16:24:18.651 [Actor Thread 118] INFO  nextflow.processor.TaskProcessor - [e2/78281a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD (GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz)
+Jun-22 16:24:18.676 [Actor Thread 73] INFO  nextflow.processor.TaskProcessor - [4f/0f1ae8] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B7)
+Jun-22 16:24:18.676 [Actor Thread 114] INFO  nextflow.processor.TaskProcessor - [30/ce5a3e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A12)
+Jun-22 16:24:18.676 [Actor Thread 82] INFO  nextflow.processor.TaskProcessor - [04/ebeb24] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B20)
+Jun-22 16:24:18.679 [Actor Thread 84] INFO  nextflow.processor.TaskProcessor - [63/309036] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B1)
+Jun-22 16:24:18.679 [Actor Thread 125] INFO  nextflow.processor.TaskProcessor - [d3/2202dc] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A10)
+Jun-22 16:24:18.679 [Actor Thread 86] INFO  nextflow.processor.TaskProcessor - [00/277ba0] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B18)
+Jun-22 16:24:18.679 [Actor Thread 104] INFO  nextflow.processor.TaskProcessor - [88/45a07e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A24)
+Jun-22 16:24:18.679 [Actor Thread 127] INFO  nextflow.processor.TaskProcessor - [08/3dfb89] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A13)
+Jun-22 16:24:18.680 [Actor Thread 89] INFO  nextflow.processor.TaskProcessor - [2e/6940fa] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B2)
+Jun-22 16:24:18.680 [Actor Thread 124] INFO  nextflow.processor.TaskProcessor - [22/72e230] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A17)
+Jun-22 16:24:18.680 [Actor Thread 92] INFO  nextflow.processor.TaskProcessor - [35/5704bd] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B14)
+Jun-22 16:24:18.681 [Actor Thread 94] INFO  nextflow.processor.TaskProcessor - [20/5ca09a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A9)
+Jun-22 16:24:18.681 [Actor Thread 96] INFO  nextflow.processor.TaskProcessor - [c9/baf24f] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A8)
+Jun-22 16:24:18.683 [Actor Thread 113] INFO  nextflow.processor.TaskProcessor - [af/f3221a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B11)
+Jun-22 16:24:18.683 [Actor Thread 91] INFO  nextflow.processor.TaskProcessor - [57/93d5bf] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B22)
+Jun-22 16:24:18.684 [Actor Thread 117] INFO  nextflow.processor.TaskProcessor - [d5/206e32] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A21)
+Jun-22 16:24:18.684 [Actor Thread 101] INFO  nextflow.processor.TaskProcessor - [43/c6af20] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A5)
+Jun-22 16:24:18.686 [Actor Thread 79] INFO  nextflow.processor.TaskProcessor - [34/fafd6f] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B23)
+Jun-22 16:24:18.686 [Actor Thread 103] INFO  nextflow.processor.TaskProcessor - [4c/ffea57] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A3)
+Jun-22 16:24:18.686 [Actor Thread 90] INFO  nextflow.processor.TaskProcessor - [b1/8ea112] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B15)
+Jun-22 16:24:18.687 [Actor Thread 87] INFO  nextflow.processor.TaskProcessor - [15/8804f6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B16)
+Jun-22 16:24:18.689 [Actor Thread 75] INFO  nextflow.processor.TaskProcessor - [fe/75c8e5] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (B4)
+Jun-22 16:24:18.696 [Actor Thread 83] INFO  nextflow.processor.TaskProcessor - [ec/3d59a2] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B1)
+Jun-22 16:24:18.697 [Actor Thread 115] INFO  nextflow.processor.TaskProcessor - [a5/818697] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A5)
+Jun-22 16:24:18.698 [Actor Thread 74] INFO  nextflow.processor.TaskProcessor - [f9/a534a8] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B4)
+Jun-22 16:24:18.698 [Actor Thread 109] INFO  nextflow.processor.TaskProcessor - [17/d251e4] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A12)
+Jun-22 16:24:18.698 [Actor Thread 110] INFO  nextflow.processor.TaskProcessor - [bd/cc3de7] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A21)
+Jun-22 16:24:18.699 [Actor Thread 77] INFO  nextflow.processor.TaskProcessor - [0a/2ec5c6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B7)
+Jun-22 16:24:18.699 [Actor Thread 80] INFO  nextflow.processor.TaskProcessor - [51/ec8b11] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B22)
+Jun-22 16:24:18.699 [Actor Thread 111] INFO  nextflow.processor.TaskProcessor - [76/3a3562] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A13)
+Jun-22 16:24:18.700 [Actor Thread 97] INFO  nextflow.processor.TaskProcessor - [a3/a9debb] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A8)
+Jun-22 16:24:18.700 [Actor Thread 85] INFO  nextflow.processor.TaskProcessor - [d0/afdac4] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B18)
+Jun-22 16:24:18.700 [Actor Thread 95] INFO  nextflow.processor.TaskProcessor - [31/97f2a1] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A9)
+Jun-22 16:24:18.700 [Actor Thread 102] INFO  nextflow.processor.TaskProcessor - [4e/387744] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A3)
+Jun-22 16:24:18.700 [Actor Thread 105] INFO  nextflow.processor.TaskProcessor - [e0/9fe43b] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A17)
+Jun-22 16:24:18.701 [Actor Thread 88] INFO  nextflow.processor.TaskProcessor - [b7/ac6b94] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B16)
+Jun-22 16:24:18.702 [Actor Thread 81] INFO  nextflow.processor.TaskProcessor - [4f/64f7e6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B20)
+Jun-22 16:24:18.702 [Actor Thread 106] INFO  nextflow.processor.TaskProcessor - [50/fb45f8] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A24)
+Jun-22 16:24:18.702 [Actor Thread 99] INFO  nextflow.processor.TaskProcessor - [42/751bbf] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A6)
+Jun-22 16:24:18.703 [Actor Thread 100] INFO  nextflow.processor.TaskProcessor - [56/578add] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B14)
+Jun-22 16:24:18.703 [Actor Thread 93] INFO  nextflow.processor.TaskProcessor - [98/0288a4] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B11)
+Jun-22 16:24:18.703 [Actor Thread 76] INFO  nextflow.processor.TaskProcessor - [7f/fa6422] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B2)
+Jun-22 16:24:18.703 [Actor Thread 107] INFO  nextflow.processor.TaskProcessor - [c0/1c475c] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B15)
+Jun-22 16:24:18.703 [Actor Thread 78] INFO  nextflow.processor.TaskProcessor - [5e/977e79] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (B23)
+Jun-22 16:24:18.703 [Actor Thread 126] INFO  nextflow.processor.TaskProcessor - [c8/7106f6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED (A10)
+Jun-22 16:24:18.704 [Actor Thread 98] INFO  nextflow.processor.TaskProcessor - [bf/4aa42a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (A6)
+Jun-22 16:24:18.707 [Actor Thread 125] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'PublishDir' minSize=10; maxSize=384; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Jun-22 16:24:18.785 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.785 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.787 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.787 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.789 [Actor Thread 74] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.789 [Actor Thread 74] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.802 [Actor Thread 109] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.802 [Actor Thread 109] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.804 [Actor Thread 110] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.805 [Actor Thread 110] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.806 [Actor Thread 77] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.807 [Actor Thread 77] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.808 [Actor Thread 80] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.808 [Actor Thread 80] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.811 [Actor Thread 111] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.811 [Actor Thread 111] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.814 [Actor Thread 97] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.814 [Actor Thread 97] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.816 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.816 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.818 [Actor Thread 85] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.818 [Actor Thread 85] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.821 [Actor Thread 102] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.821 [Actor Thread 102] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.822 [Actor Thread 88] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.823 [Actor Thread 88] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.824 [Actor Thread 81] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.825 [Actor Thread 81] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.826 [Actor Thread 106] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.826 [Actor Thread 106] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.828 [Actor Thread 99] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.828 [Actor Thread 99] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.831 [Actor Thread 100] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.831 [Actor Thread 100] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.833 [Actor Thread 93] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.834 [Actor Thread 93] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.836 [Actor Thread 105] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.837 [Actor Thread 105] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.838 [Actor Thread 76] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.839 [Actor Thread 76] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.841 [Actor Thread 107] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.841 [Actor Thread 107] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.844 [Actor Thread 78] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.845 [Actor Thread 78] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.846 [Actor Thread 126] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.847 [Actor Thread 126] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Jun-22 16:24:18.851 [Actor Thread 120] INFO  nextflow.processor.TaskProcessor - [39/ed87ea] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B1)
+Jun-22 16:24:18.852 [Actor Thread 77] INFO  nextflow.processor.TaskProcessor - [60/0fb62e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B18)
+Jun-22 16:24:18.858 [Actor Thread 104] INFO  nextflow.processor.TaskProcessor - [e3/e28020] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B16)
+Jun-22 16:24:18.859 [Actor Thread 127] INFO  nextflow.processor.TaskProcessor - [5a/3e164d] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A13)
+Jun-22 16:24:18.860 [Actor Thread 121] INFO  nextflow.processor.TaskProcessor - [d9/5dd1e1] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B4)
+Jun-22 16:24:18.862 [Actor Thread 98] INFO  nextflow.processor.TaskProcessor - [cc/969a64] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A5)
+Jun-22 16:24:18.862 [Actor Thread 110] INFO  nextflow.processor.TaskProcessor - [3a/a42667] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A9)
+Jun-22 16:24:18.864 [Actor Thread 90] INFO  nextflow.processor.TaskProcessor - [fa/d581e4] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B22)
+Jun-22 16:24:18.866 [Actor Thread 112] INFO  nextflow.processor.TaskProcessor - [6b/eaddc5] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B7)
+Jun-22 16:24:18.871 [Actor Thread 109] INFO  nextflow.processor.TaskProcessor - [2c/910930] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A8)
+Jun-22 16:24:18.871 [Actor Thread 80] INFO  nextflow.processor.TaskProcessor - [17/3976fc] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A3)
+Jun-22 16:24:18.873 [Actor Thread 79] INFO  nextflow.processor.TaskProcessor - [19/890a42] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B22)
+Jun-22 16:24:18.875 [Actor Thread 73] INFO  nextflow.processor.TaskProcessor - [3e/b19a70] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A21)
+Jun-22 16:24:18.877 [Actor Thread 124] INFO  nextflow.processor.TaskProcessor - [ff/b2710a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B20)
+Jun-22 16:24:18.878 [Actor Thread 97] INFO  nextflow.processor.TaskProcessor - [b8/b5c748] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A24)
+Jun-22 16:24:18.878 [Actor Thread 84] INFO  nextflow.processor.TaskProcessor - [a5/393271] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A12)
+Jun-22 16:24:18.880 [Actor Thread 79] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.881 [Actor Thread 108] INFO  nextflow.processor.TaskProcessor - [2f/18b480] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B15)
+Jun-22 16:24:18.881 [Actor Thread 79] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.881 [Actor Thread 79] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.882 [Actor Thread 89] INFO  nextflow.processor.TaskProcessor - [f5/a505d4] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A17)
+Jun-22 16:24:18.882 [Actor Thread 79] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.884 [Actor Thread 94] INFO  nextflow.processor.TaskProcessor - [c4/7885d7] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B14)
+Jun-22 16:24:18.885 [Actor Thread 75] INFO  nextflow.processor.TaskProcessor - [dc/2d70cb] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B1)
+Jun-22 16:24:18.887 [Actor Thread 85] INFO  nextflow.processor.TaskProcessor - [96/4b898a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A6)
+Jun-22 16:24:18.887 [Actor Thread 116] INFO  nextflow.processor.TaskProcessor - [1c/0d8e82] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A21)
+Jun-22 16:24:18.891 [Actor Thread 103] INFO  nextflow.processor.TaskProcessor - [6d/0ffbd2] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B23)
+Jun-22 16:24:18.893 [Actor Thread 81] INFO  nextflow.processor.TaskProcessor - [f0/9e3b4e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B11)
+Jun-22 16:24:18.895 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.895 [Actor Thread 92] INFO  nextflow.processor.TaskProcessor - [40/5c8e80] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B4)
+Jun-22 16:24:18.896 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.896 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.897 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.897 [Actor Thread 80] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://depot.galaxyproject.org/singularity/samtools:1.22.1--h96c455f_0; path=/projects/F202415445PEXF1/singularity_cache/depot.galaxyproject.org-singularity-samtools-1.22.1--h96c455f_0.img
+Jun-22 16:24:18.898 [Actor Thread 118] INFO  nextflow.processor.TaskProcessor - [81/4135aa] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B2)
+Jun-22 16:24:18.899 [Actor Thread 83] INFO  nextflow.processor.TaskProcessor - [c9/f89f52] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A8)
+Jun-22 16:24:18.899 [Actor Thread 101] INFO  nextflow.processor.TaskProcessor - [1d/a14a5e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A13)
+Jun-22 16:24:18.899 [Actor Thread 116] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.901 [Actor Thread 116] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.901 [Actor Thread 95] INFO  nextflow.processor.TaskProcessor - [81/fa5e41] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A3)
+Jun-22 16:24:18.901 [Actor Thread 96] INFO  nextflow.processor.TaskProcessor - [7b/b0adce] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A5)
+Jun-22 16:24:18.901 [Actor Thread 116] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.902 [Actor Thread 116] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.903 [Actor Thread 122] INFO  nextflow.processor.TaskProcessor - [05/3286fd] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B7)
+Jun-22 16:24:18.905 [Actor Thread 86] INFO  nextflow.processor.TaskProcessor - [7f/a54751] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (A10)
+Jun-22 16:24:18.906 [Actor Thread 125] INFO  nextflow.processor.TaskProcessor - [43/d84d13] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A9)
+Jun-22 16:24:18.907 [Actor Thread 92] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.907 [Actor Thread 82] INFO  nextflow.processor.TaskProcessor - [a9/4c630f] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B16)
+Jun-22 16:24:18.907 [Actor Thread 87] INFO  nextflow.processor.TaskProcessor - [0b/b97942] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A6)
+Jun-22 16:24:18.907 [Actor Thread 92] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.908 [Actor Thread 92] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.908 [Actor Thread 92] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.912 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.912 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.913 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.913 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.916 [Actor Thread 113] INFO  nextflow.processor.TaskProcessor - [93/b0bae6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B14)
+Jun-22 16:24:18.916 [Actor Thread 74] INFO  nextflow.processor.TaskProcessor - [5e/29b119] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A24)
+Jun-22 16:24:18.917 [Actor Thread 115] INFO  nextflow.processor.TaskProcessor - [7d/554b7a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A12)
+Jun-22 16:24:18.917 [Actor Thread 117] INFO  nextflow.processor.TaskProcessor - [48/70e79f] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B18)
+Jun-22 16:24:18.917 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.917 [Actor Thread 119] INFO  nextflow.processor.TaskProcessor - [37/73fe05] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B2)
+Jun-22 16:24:18.917 [Actor Thread 111] INFO  nextflow.processor.TaskProcessor - [83/572609] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B20)
+Jun-22 16:24:18.917 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.918 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.918 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.921 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.922 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.922 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.922 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.926 [Actor Thread 96] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.926 [Actor Thread 96] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.927 [Actor Thread 96] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.927 [Actor Thread 96] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.930 [Actor Thread 106] INFO  nextflow.processor.TaskProcessor - [08/fe03e6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A17)
+Jun-22 16:24:18.930 [Actor Thread 122] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.931 [Actor Thread 122] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.931 [Actor Thread 122] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.931 [Actor Thread 122] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.934 [Actor Thread 88] INFO  nextflow.processor.TaskProcessor - [a3/7eac69] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B11)
+Jun-22 16:24:18.935 [Actor Thread 125] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.935 [Actor Thread 125] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.935 [Actor Thread 125] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.936 [Actor Thread 99] INFO  nextflow.processor.TaskProcessor - [13/509a33] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B15)
+Jun-22 16:24:18.936 [Actor Thread 125] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.938 [Actor Thread 124] INFO  nextflow.processor.TaskProcessor - [fe/1d0316] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B1)
+Jun-22 16:24:18.939 [Actor Thread 121] INFO  nextflow.processor.TaskProcessor - [e8/886378] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B22)
+Jun-22 16:24:18.939 [Actor Thread 82] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.939 [Actor Thread 82] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.939 [Actor Thread 90] INFO  nextflow.processor.TaskProcessor - [b4/8f5697] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A21)
+Jun-22 16:24:18.939 [Actor Thread 82] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.940 [Actor Thread 82] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.940 [Actor Thread 91] INFO  nextflow.processor.TaskProcessor - [ab/f4fb94] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (B23)
+Jun-22 16:24:18.941 [Actor Thread 114] INFO  nextflow.processor.TaskProcessor - [a3/92a6da] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A10)
+Jun-22 16:24:18.942 [Actor Thread 87] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.942 [Actor Thread 124] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.942 [Actor Thread 124] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.943 [Actor Thread 87] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.943 [Actor Thread 87] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.943 [Actor Thread 87] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.945 [Actor Thread 121] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.945 [Actor Thread 121] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.946 [Actor Thread 113] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.947 [Actor Thread 113] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.947 [Actor Thread 90] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.947 [Actor Thread 113] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.947 [Actor Thread 90] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.947 [Actor Thread 113] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.951 [Actor Thread 74] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.952 [Actor Thread 74] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.952 [Actor Thread 74] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.952 [Actor Thread 74] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.952 [Actor Thread 80] INFO  nextflow.processor.TaskProcessor - [f1/2d6450] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B4)
+Jun-22 16:24:18.953 [Actor Thread 85] INFO  nextflow.processor.TaskProcessor - [d8/405a38] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A8)
+Jun-22 16:24:18.955 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.956 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.956 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.957 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.957 [Actor Thread 80] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.957 [Actor Thread 80] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.959 [Actor Thread 85] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.959 [Actor Thread 92] INFO  nextflow.processor.TaskProcessor - [60/647f60] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B7)
+Jun-22 16:24:18.959 [Actor Thread 85] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.961 [Actor Thread 117] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.963 [Actor Thread 118] INFO  nextflow.processor.TaskProcessor - [b5/d33d55] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A13)
+Jun-22 16:24:18.964 [Actor Thread 117] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.964 [Actor Thread 117] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.964 [Actor Thread 75] INFO  nextflow.processor.TaskProcessor - [32/95c8fe] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A9)
+Jun-22 16:24:18.964 [Actor Thread 117] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.965 [Actor Thread 92] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.965 [Actor Thread 92] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.965 [Actor Thread 97] INFO  nextflow.processor.TaskProcessor - [42/10a67f] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A5)
+Jun-22 16:24:18.968 [Actor Thread 119] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.968 [Actor Thread 84] INFO  nextflow.processor.TaskProcessor - [bd/c35470] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A3)
+Jun-22 16:24:18.968 [Actor Thread 119] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.969 [Actor Thread 119] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.969 [Actor Thread 119] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.970 [Actor Thread 118] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.972 [Actor Thread 118] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.973 [Actor Thread 111] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.974 [Actor Thread 111] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.974 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.974 [Actor Thread 111] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.974 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.974 [Actor Thread 111] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.976 [Actor Thread 83] INFO  nextflow.processor.TaskProcessor - [4a/30a5a4] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B16)
+Jun-22 16:24:18.977 [Actor Thread 97] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.977 [Actor Thread 97] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.978 [Actor Thread 106] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.978 [Actor Thread 106] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.979 [Actor Thread 106] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.979 [Actor Thread 106] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.980 [Actor Thread 84] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.980 [Actor Thread 84] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.983 [Actor Thread 88] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.983 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.983 [Actor Thread 83] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.984 [Actor Thread 88] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.984 [Actor Thread 88] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.984 [Actor Thread 88] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.986 [Actor Thread 101] INFO  nextflow.processor.TaskProcessor - [68/ea136a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A24)
+Jun-22 16:24:18.988 [Actor Thread 122] INFO  nextflow.processor.TaskProcessor - [75/dc798f] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A12)
+Jun-22 16:24:18.988 [Actor Thread 99] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.989 [Actor Thread 99] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.989 [Actor Thread 99] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.989 [Actor Thread 86] INFO  nextflow.processor.TaskProcessor - [8f/cd6324] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A6)
+Jun-22 16:24:18.990 [Actor Thread 99] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.990 [Actor Thread 96] INFO  nextflow.processor.TaskProcessor - [cc/ae2ddc] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B14)
+Jun-22 16:24:18.991 [Actor Thread 80] INFO  nextflow.processor.TaskProcessor - [61/760965] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B18)
+Jun-22 16:24:18.991 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.992 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.994 [Actor Thread 91] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:18.995 [Actor Thread 91] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.995 [Actor Thread 122] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.995 [Actor Thread 91] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:18.995 [Actor Thread 122] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.995 [Actor Thread 91] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:18.998 [Actor Thread 86] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:18.998 [Actor Thread 86] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:18.999 [Actor Thread 103] INFO  nextflow.processor.TaskProcessor - [69/4afb2c] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A21)
+Jun-22 16:24:19.000 [Actor Thread 90] INFO  nextflow.processor.TaskProcessor - [c1/8a900d] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B4)
+Jun-22 16:24:19.000 [Actor Thread 114] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Jun-22 16:24:19.001 [Actor Thread 114] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.001 [Actor Thread 96] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.001 [Actor Thread 114] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
+Jun-22 16:24:19.002 [Actor Thread 96] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.002 [Actor Thread 114] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Jun-22 16:24:19.003 [Actor Thread 95] INFO  nextflow.processor.TaskProcessor - [59/ca5ecf] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B20)
+Jun-22 16:24:19.004 [Actor Thread 118] INFO  nextflow.processor.TaskProcessor - [d6/e445bb] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A9)
+Jun-22 16:24:19.006 [Actor Thread 80] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.006 [Actor Thread 80] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.010 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.011 [Actor Thread 95] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.012 [Actor Thread 115] INFO  nextflow.processor.TaskProcessor - [57/20746a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A17)
+Jun-22 16:24:19.014 [Actor Thread 82] INFO  nextflow.processor.TaskProcessor - [fc/120321] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B2)
+Jun-22 16:24:19.014 [Actor Thread 107] INFO  nextflow.processor.TaskProcessor - [b0/c806ba] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B1)
+Jun-22 16:24:19.016 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.016 [Actor Thread 74] INFO  nextflow.processor.TaskProcessor - [b5/03d5f3] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B16)
+Jun-22 16:24:19.016 [Actor Thread 115] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.017 [Actor Thread 81] INFO  nextflow.processor.TaskProcessor - [4a/7702d5] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B22)
+Jun-22 16:24:19.018 [Actor Thread 124] INFO  nextflow.processor.TaskProcessor - [85/e437aa] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A8)
+Jun-22 16:24:19.019 [Actor Thread 82] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.020 [Actor Thread 82] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.021 [Actor Thread 87] INFO  nextflow.processor.TaskProcessor - [b1/099aee] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A13)
+Jun-22 16:24:19.023 [Actor Thread 97] INFO  nextflow.processor.TaskProcessor - [b0/7fdfd4] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B15)
+Jun-22 16:24:19.024 [Actor Thread 85] INFO  nextflow.processor.TaskProcessor - [14/7ac181] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B7)
+Jun-22 16:24:19.027 [Actor Thread 84] INFO  nextflow.processor.TaskProcessor - [06/204ba6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B11)
+Jun-22 16:24:19.029 [Actor Thread 113] INFO  nextflow.processor.TaskProcessor - [d9/76ce5f] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A6)
+Jun-22 16:24:19.029 [Actor Thread 97] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.030 [Actor Thread 97] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.033 [Actor Thread 84] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.034 [Actor Thread 101] INFO  nextflow.processor.TaskProcessor - [ac/6305f7] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (A10)
+Jun-22 16:24:19.034 [Actor Thread 84] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.036 [Actor Thread 119] INFO  nextflow.processor.TaskProcessor - [ac/d077eb] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX (B23)
+Jun-22 16:24:19.037 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.037 [Actor Thread 101] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.038 [Actor Thread 122] INFO  nextflow.processor.TaskProcessor - [cd/71cb0d] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B18)
+Jun-22 16:24:19.039 [Actor Thread 119] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Jun-22 16:24:19.039 [Actor Thread 119] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
+Jun-22 16:24:19.040 [Actor Thread 75] INFO  nextflow.processor.TaskProcessor - [e2/f8bb92] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A5)
+Jun-22 16:24:19.043 [Actor Thread 88] INFO  nextflow.processor.TaskProcessor - [05/d18444] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B20)
+Jun-22 16:24:19.044 [Actor Thread 92] INFO  nextflow.processor.TaskProcessor - [7f/658115] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A3)
+Jun-22 16:24:19.045 [Actor Thread 96] INFO  nextflow.processor.TaskProcessor - [f7/8b5cc6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A17)
+Jun-22 16:24:19.051 [Actor Thread 117] INFO  nextflow.processor.TaskProcessor - [f5/1fff42] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A12)
+Jun-22 16:24:19.054 [Actor Thread 90] INFO  nextflow.processor.TaskProcessor - [5a/fe5de7] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B11)
+Jun-22 16:24:19.064 [Actor Thread 111] INFO  nextflow.processor.TaskProcessor - [33/9481c6] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A24)
+Jun-22 16:24:19.067 [Actor Thread 86] INFO  nextflow.processor.TaskProcessor - [d1/535bff] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B14)
+Jun-22 16:24:19.069 [Actor Thread 115] INFO  nextflow.processor.TaskProcessor - [9a/8ce07e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B2)
+Jun-22 16:24:19.072 [Actor Thread 101] INFO  nextflow.processor.TaskProcessor - [29/1ac1bc] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B23)
+Jun-22 16:24:19.081 [Actor Thread 84] INFO  nextflow.processor.TaskProcessor - [ef/f7cd81] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A10)
+Jun-22 16:24:19.220 [Task submitter] DEBUG nextflow.executor.GridTaskHandler - [SLURM] submitted process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15) > jobId: 1686962; workDir: /projects/F202415445PEXF1/work/c0/9f77cf1dc4aa81a5b33f63b0a0a3c1
+Jun-22 16:24:19.220 [Task submitter] INFO  nextflow.Session - [c0/9f77cf] Submitted process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15)
+Jun-22 16:27:03.092 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[jobId: 1686962; id: 136; name: NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15); status: COMPLETED; exit: 0; error: -; workDir: /projects/F202415445PEXF1/work/c0/9f77cf1dc4aa81a5b33f63b0a0a3c1 started: 1782141863083; exited: 2026-06-22T15:26:58Z; ]
+Jun-22 16:27:03.093 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=384; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Jun-22 16:27:03.113 [Actor Thread 101] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 8; slices: 1; internal sort time: 0.002 s; external sort time: 0.001 s; total time: 0.003 s
+Jun-22 16:27:03.113 [Actor Thread 101] DEBUG nextflow.file.FileCollector - >> temp file exists? false
+Jun-22 16:27:03.114 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/F202415445PEXF1/work/collect-file/6103c47d690314c4ffaf08e7ec6edfaf
+Jun-22 16:27:03.118 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/F202415445PEXF1/work/collect-file/6103c47d690314c4ffaf08e7ec6edfaf
+Jun-22 16:27:03.119 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-17119289809453885501
+Jun-22 16:27:03.154 [Actor Thread 101] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8c/8c6c120d559d7ee04c7442b61ad7cf5a9e8970be5feefb37d68eeaa60c1034eb/data; path=/projects/F202415445PEXF1/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-8c-8c6c120d559d7ee04c7442b61ad7cf5a9e8970be5feefb37d68eeaa60c1034eb-data.img
+Jun-22 16:27:03.161 [Actor Thread 93] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/assets/multiqc_config.yml
+Jun-22 16:27:03.296 [Task submitter] DEBUG nextflow.executor.GridTaskHandler - [SLURM] submitted process NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC > jobId: 1686973; workDir: /projects/F202415445PEXF1/work/f2/70b51f2428f314b71f0dccee11f1c0
+Jun-22 16:27:03.296 [Task submitter] INFO  nextflow.Session - [f2/70b51f] Submitted process > NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC
+Jun-22 16:28:08.090 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[jobId: 1686973; id: 140; name: NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC; status: COMPLETED; exit: 0; error: -; workDir: /projects/F202415445PEXF1/work/f2/70b51f2428f314b71f0dccee11f1c0 started: 1782142028087; exited: 2026-06-22T15:28:04Z; ]
+Jun-22 16:28:08.322 [main] DEBUG nextflow.Session - Session await > all processes finished
+Jun-22 16:28:13.088 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: slurm) - terminating tasks monitor poll loop
+Jun-22 16:28:13.089 [main] DEBUG nextflow.Session - Session await > all barriers passed
+Jun-22 16:28:13.093 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'TaskFinalizer' shutdown completed (hard=false)
+Jun-22 16:28:13.094 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'PublishDir' shutdown completed (hard=false)
+Jun-22 16:28:13.098 [main] INFO  nextflow.Nextflow - -[0;35m[nf-core/taxprofiler][0;32m Pipeline completed successfully[0m-
+Jun-22 16:28:13.104 [main] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=2; failedCount=0; ignoredCount=0; cachedCount=138; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=0; succeedDuration=3m 35s; failedDuration=0ms; cachedDuration=5d 1h 36m 17s;loadCpus=0; loadMemory=0; peakRunning=1; peakCpus=1; peakMemory=1 GB; ]
+Jun-22 16:28:13.289 [main] DEBUG nextflow.trace.ReportObserver - Workflow completed -- rendering execution report
+Jun-22 16:28:13.943 [main] DEBUG nextflow.trace.TimelineObserver - Workflow completed -- rendering execution timeline
+Jun-22 16:28:14.012 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow completed -- saving trace file
+Jun-22 16:28:14.037 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
+Jun-22 16:28:14.133 [main] INFO  org.pf4j.AbstractPluginManager - Stop plugin 'nf-schema@2.5.1'
+Jun-22 16:28:14.133 [main] DEBUG nextflow.plugin.BasePlugin - Plugin stopped nf-schema
+Jun-22 16:28:14.133 [main] DEBUG nextflow.plugin.PluginsFacade - Using Default plugin manager
+Jun-22 16:28:14.139 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Jun-22 16:28:14.139 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Jun-22 16:28:14.140 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.12.0 in 'deployment' mode
+Jun-22 16:28:14.141 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+Jun-22 16:28:14.834 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
+Jun-22 16:28:14.835 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'FileTransfer' shutdown completed (hard=false)
+Jun-22 16:28:14.836 [main] DEBUG nextflow.script.ScriptRunner - > Execution complete -- Goodbye
