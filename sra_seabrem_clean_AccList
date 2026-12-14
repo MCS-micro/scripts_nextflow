@@ -1,0 +1,3 @@
+#acc number list
+tr -d '\r' < SparusAurata_genomic_Acc_List.txt | sed 's/[[:space:]]*$//' | grep -vE '^\s*(#|$)' | sort -u > sparus_runs.clean.txt
+N=$(wc -l < sparus_runs.clean.txt); echo "$N runs"
