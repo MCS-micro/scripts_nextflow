@@ -41,3 +41,7 @@ Other scripts, containing "resume" are code to pre-downstream analysis (mainly K
 -> two plots funnel (horizontally and withouth background)
 
 Note: to run this script, you willl need generated .RData
+
+## License & Usage
+© 2026 Carolina Santos. All Rights Reserved.
+This repository is shared for viewing purposes only. No part of this code or analysis may be copied, modified, distributed, or used without explicit written permission from the author.
