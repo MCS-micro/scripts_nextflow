@@ -1,7 +1,7 @@
 #Settings
 ```{r}
 getwd()
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/Seed.RData")
+save.image(file = "/Users/path/Seed/Seed.RData")
 load(file = "Seed.RData")
 ```
 

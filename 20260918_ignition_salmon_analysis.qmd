@@ -11,8 +11,8 @@ editor_options:
 ```{r}
 getwd()
 #Load and save
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/ignition.RData")
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/ignition_salmon.RData")
+save.image(file = "/Users/path/ignition.RData")
+save.image(file = "/Users/path/ignition_salmon.RData")
 load(file = "ignition.RData")
 load(file = "ignition_salmon.RData")
 ```
@@ -36,25 +36,25 @@ library(pairwiseAdonis); library(microbiome); library(DESeq2); library(scales): 
 
 # Files #
 
-kraken2_db_salmon <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/salmon/kraken2_db2_salmon.tsv")
+kraken2_db_salmon <- read_tsv("/Users/path/salmon/kraken2_db2_salmon.tsv")
 colnames(kraken2_db_salmon)
 #replace column names with 
 colnames(kraken2_db_salmon) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db_salmon))
 colnames(kraken2_db_salmon)
 
-kraken2_db_trout <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/rainbow_trout/kraken2_db2_trout.tsv")
+kraken2_db_trout <- read_tsv("/Users/path/rainbow_trout/kraken2_db2_trout.tsv")
 colnames(kraken2_db_trout)
 #replace column names with 
 colnames(kraken2_db_trout) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db_trout))
 colnames(kraken2_db_trout)
 
-kraken2_db_seabass <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/seabass/kraken2_db2_seabass.tsv")
+kraken2_db_seabass <- read_tsv("/Users/path/seabass/kraken2_db2_seabass.tsv")
 colnames(kraken2_db_seabass)
 #replace column names with 
 colnames(kraken2_db_seabass) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db_seabass))
 colnames(kraken2_db_seabass)
 
-metadata <- read_excel("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/metadata_ignition.xlsx")
+metadata <- read_excel("/Users/path/metadata_ignition.xlsx")
 colnames(metadata)
 sample_df <- metadata %>%
   column_to_rownames("sample")  # <- rename to your actual ID column
@@ -64,9 +64,9 @@ rownames(sample_df) <- ifelse( #to change term of trout samples IG -> IF
   sub("^IGtrRT", "IFtrRT", rownames(sample_df)),
   rownames(sample_df)
 )
-nodes_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/nodes.dmp"
-names_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/names.dmp"
-taxa_db_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/accessionTaxa.sql"
+nodes_path <- "/Users/path/nodes.dmp"
+names_path <- "/Users/path/names.dmp"
+taxa_db_path <- "/Users/path/accessionTaxa.sql"
 
 if (!file.exists(taxa_db_path)) {
   dir.create(dirname(taxa_db_path), showWarnings = FALSE, recursive = TRUE)
@@ -327,7 +327,7 @@ p_reads <- ggplot(depth_table, aes(x = reorder(sample, reads), y = reads)) +
        title = "Library size per sample") +
   theme_minimal()
 print(p_reads)
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/seabass/library_sizes_barplot.png", 
+ggsave("/Users/path/seabass/library_sizes_barplot.png", 
       width = 8, height = 10)
 
 ```
@@ -335,7 +335,7 @@ ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/seab
 ## 2.1 Taxonomy composition bar plot
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream"
+folder_path <- "/Users/path/downstream"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -403,7 +403,7 @@ ggplot(group_df, aes(x = factor(time), y = mean_abund, fill = Phylum)) +
     strip.text = element_text(size = 13, face = "bold"),
     legend.key.size = unit(0.4, "cm")
   )
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/taxonomy_composition_by_condition.png",
+ggsave("/Users/path/downstream/seabass/taxonomy_composition_by_condition.png",
        width = 9, height = 6, dpi = 300)
 ```
 
@@ -482,7 +482,7 @@ ggplot(group_df, aes(x = time, y = mean_abund, fill = Genus)) +
     strip.text = element_text(size = 13, face = "bold"),
     legend.key.size = unit(0.4, "cm")
   )
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/seabass/taxonomy_composition_by_condition_genus.png",
+ggsave("/Users/path/downstream/seabass/taxonomy_composition_by_condition_genus.png",
        width = 9, height = 6, dpi = 300)
 
 ```
@@ -554,7 +554,7 @@ ggplot(group_df, aes(x = time, y = mean_abund, fill = Species)) +
     strip.text = element_text(size = 13, face = "bold"),
     legend.key.size = unit(0.4, "cm")
   )
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/taxonomy_composition_by_condition_species.png",
+ggsave("/Users/path/downstream/salmon/taxonomy_composition_by_condition_species.png",
        width = 9, height = 6, dpi = 300)
 
 
@@ -609,7 +609,7 @@ alpha_df$health_status <- factor(alpha_df$health_status,
                            levels = c("control", "stressed"))
 
 write.csv(alpha_df,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/alpha_diversity_all_indices.csv",
+          "/Users/path/downstream/salmon/alpha_diversity_all_indices.csv",
           row.names = FALSE)
 
 # to add library size as covariate
@@ -644,7 +644,7 @@ summary(model_shannon)
 anova(model_shannon)
 
 #save: run as a chunck
-file_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/model_shannon_results.txt"
+file_path <- "/Users/path/downstream/salmon/model_shannon_results.txt"
 sink(file_path)
 cat("=========================================\n")
 cat("SUMMARY OF SHANNON REGRESSION MODEL\n")
@@ -670,7 +670,7 @@ shapiro_df <- data.frame(
   method = shapiroShannon$method
 )
 write.csv(shapiro_df,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/shapiro_model_Shannon.csv",
+          "/Users/path/downstream/salmon/shapiro_model_Shannon.csv",
           row.names = FALSE)
 # Visual check
 par(mfrow = c(2, 2))
@@ -687,7 +687,7 @@ library(car)
 levshannon <- leveneTest(Shannon ~ group, data = alpha_df); levshannon
 # p > 0.05 = variances are homogeneous across groups
 write.csv(levshannon,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/levene_model_Shannon.csv",
+          "/Users/path/downstream/salmon/levene_model_Shannon.csv",
           row.names = FALSE)
 
 #Outcome: no detectable difference at this sample size
@@ -726,7 +726,7 @@ shannon_p <- ggplot(alpha_df, aes(x = group, y = Shannon, fill = group)) +
 
 shannon_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/alpha_diversity_shannon.tiff",
+ggsave("/Users/path/downstream/salmon/alpha_diversity_shannon.tiff",
        width = 9, height = 5, dpi = 300)
 
 
@@ -744,7 +744,7 @@ summary(model_simpson)
 anova(model_simpson) #not signf
 
 #save: run as a chunck
-file_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/model_simpson_results.txt"
+file_path <- "/Users/path/downstream/salmon/model_simpson_results.txt"
 sink(file_path)
 cat("=========================================\n")
 cat("SUMMARY OF SIMPSON REGRESSION MODEL\n")
@@ -770,7 +770,7 @@ shapiro_df <- data.frame(
   method = shapiroSimpson$method
 )
 write.csv(shapiro_df,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/shapiro_model_Simpson.csv",
+          "/Users/path/downstream/salmon/shapiro_model_Simpson.csv",
           row.names = FALSE)
 # Visual check
 par(mfrow = c(2, 2))
@@ -780,14 +780,14 @@ par(mfrow = c(1, 1))
 # Or with ggplot for a cleaner QQ plot
 library(ggpubr)
 modelstats <- ggqqplot(residuals(model_simpson)); modelstats
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/model_simpson_residuals.png",
+ggsave("/Users/path/downstream/salmon/model_simpson_residuals.png",
        width = 9, height = 6, dpi = 300)
 #Homogeneity of variance
 library(car)
 levsimpson <- leveneTest(Simpson ~ group, data = alpha_df); levsimpson
 # p > 0.05 = variances are homogeneous across groups
 write.csv(levsimpson,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/levene_model_Simpson.csv",
+          "/Users/path/downstream/salmon/levene_model_Simpson.csv",
           row.names = FALSE)
 ```
 
@@ -822,7 +822,7 @@ simpson_p <- ggplot(alpha_df, aes(x = group, y = Simpson, fill = group)) +
 
 simpson_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/alpha_diversity_simpson.tiff",
+ggsave("/Users/path/downstream/salmon/alpha_diversity_simpson.tiff",
        width = 9, height = 5, dpi = 300)
 
 
@@ -838,7 +838,7 @@ model_chao1 <- lm(Chao1 ~ group, data = alpha_df)
 summary(model_chao1); #p 0.0473 boardline
 anova(model_chao1) #no sign
 
-file_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/model_chao1_results.txt"
+file_path <- "/Users/path/downstream/salmon/model_chao1_results.txt"
 sink(file_path)
 cat("=========================================\n")
 cat("SUMMARY OF CHAO1 REGRESSION MODEL\n")
@@ -861,7 +861,7 @@ shapiro_df <- data.frame(
   method = shapiroChao1$method
 )
 write.csv(shapiro_df,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/shapiro_model_chao1.csv",
+          "/Users/path/downstream/salmon/shapiro_model_chao1.csv",
           row.names = FALSE)
 # Visual check
 par(mfrow = c(2, 2))
@@ -871,14 +871,14 @@ par(mfrow = c(1, 1))
 # Or with ggplot for a cleaner QQ plot
 
 modelstats <- ggqqplot(residuals(model_simpson)); modelstats
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/model_simpson_residuals.png",
+ggsave("/Users/path/downstream/salmon/model_simpson_residuals.png",
        width = 9, height = 6, dpi = 300)
 #Homogeneity of variance
 
 levsimpson <- leveneTest(Simpson ~ group, data = alpha_df); levsimpson #significant
 # p < 0.05 = no variances  homogeneous across groups
 write.csv(levsimpson,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/levene_model_Simpson.csv",
+          "/Users/path/downstream/salmon/levene_model_Simpson.csv",
           row.names = FALSE)
 
 #model_chao1_cov  <- lm(Chao1 ~ group + log(lib_size_trusted), data = alpha_df)
@@ -936,7 +936,7 @@ chao1_p <- ggplot(alpha_df, aes(x = group, y = Chao1, fill = group)) +
 
 chao1_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/alpha_diversity_chao1.tiff",
+ggsave("/Users/path/downstream/salmon/alpha_diversity_chao1.tiff",
        width = 9, height = 5, dpi = 300)
 
 
@@ -996,7 +996,7 @@ alpha_panel <- ggplot(alpha_df_long, aes(x = group, y = value, fill = group)) +
 
 
 ggsave(
-  filename = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/alpha_diversity_panel.tiff",
+  filename = "/Users/path/downstream/salmon/alpha_diversity_panel.tiff",
   plot = alpha_panel,
   width = 9,
   height = 12, # Scale height to fit 3 plots cleanly
@@ -1008,7 +1008,7 @@ ggsave(
 ## 3.2 Beta Diversity
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/beta_diversity_salmon"
+folder_path <- "/Users/path/downstream/beta_diversity_salmon"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1050,7 +1050,7 @@ permanova_full <- adonis2(
   permutations = 10000,
   by = "terms")    
 permanova_full #not signif.
-write.csv(permanova_full, "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/beta_diversity_salmon/permanova_results.csv",
+write.csv(permanova_full, "/Users/path/downstream/beta_diversity_salmon/permanova_results.csv",
           row.names = FALSE)
 #to check borderline 
 permanova_reduced <- adonis2(
@@ -1060,7 +1060,7 @@ permanova_reduced <- adonis2(
   by = "margin"
 )
 permanova_reduced #not signficant
-write.csv(permanova_reduced, "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/beta_diversity_salmon/permanova_addition_results.csv",
+write.csv(permanova_reduced, "/Users/path/downstream/beta_diversity_salmon/permanova_addition_results.csv",
           row.names = FALSE)
 
 ```
@@ -1155,7 +1155,7 @@ ord_function_advanced <- function(phyloseq_object, method, distance_metric, colo
 
 set.seed(125)
 results <- ord_function_advanced(ps_beta, "PCoA", "bray", "health_status", "health_status",
-                                  folder_path = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/beta_diversity_salmon/")
+                                  folder_path = "/Users/path/downstream/beta_diversity_salmon/")
 results$plot
 
 #considering time ---------------
@@ -1261,7 +1261,7 @@ ord_function_advanced <- function(phyloseq_object, method, distance_metric, colo
 
 ###### Run for both PCoA and NMDS, colored by health_status, shaped by time ######
 
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/beta_diversity_salmon/"
+folder_path <- "/Users/path/downstream/beta_diversity_salmon/"
 
 methods_list <- c("PCoA", "NMDS")
 
@@ -1286,7 +1286,7 @@ results_list$NMDS$plot
 ### Heatmap
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon"
+folder_path <- "/Users/path/downstream/salmon"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1464,7 +1464,7 @@ if (nrow(mat_filtered) == 0) {
 ### Volcano plot
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon"
+folder_path <- "/Users/path/downstream/salmon"
 
 padj_threshold <- 0.05
 lfc_threshold  <- 1
@@ -1542,7 +1542,7 @@ volcano_plot_skin
 # 4. Functionality
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon"
+folder_path <- "/Users/path/downstream/salmon"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1556,7 +1556,7 @@ folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignit
 ### 4.1 RGI CARD
 
 ```{r}
-rgi <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/rgi_gene_joined.tsv")
+rgi <- read_tsv("/Users/path/downstream/salmon/rgi_gene_joined.tsv")
 rgi_summary <- rgi %>%
   filter(if_any(where(is.numeric), ~ .x > 0)) %>%
   transmute(
@@ -1578,7 +1578,7 @@ rgi_meta <- rgi_summary %>%
 
 # Normalization
 
-total_reads <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/rgi_total_reads.tsv") 
+total_reads <- read_tsv("/Users/path/downstream/salmon/rgi_total_reads.tsv") 
 rgi_norm <- rgi %>%
     transmute(
     Sample                = Sample_ID,
@@ -1829,9 +1829,9 @@ ggsave("AMR_Heatmap.png", plot = p_heatmap, width = 8, height = 6, dpi = 300)
 
 ```{r}
 
-genefam <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/humann3_genefamilies_joined.tsv")
-pathabund <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/humann3_pathabundance_joined.tsv")
-regroup   <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/downstream/salmon/humann3_regroup_joined.tsv") #EC numbers
+genefam <- read_tsv("/Users/path/downstream/salmon/humann3_genefamilies_joined.tsv")
+pathabund <- read_tsv("/Users/path/downstream/salmon/humann3_pathabundance_joined.tsv")
+regroup   <- read_tsv("/Users/path/downstream/salmon/humann3_regroup_joined.tsv") #EC numbers
 colnames(regroup)
 
 # clean up

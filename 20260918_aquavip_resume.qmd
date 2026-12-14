@@ -1,7 +1,7 @@
 #Settings
 ```{r}
 getwd()
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/aquavip.RData")
+save.image(file = "/Users/path/Aquavip/aquavip.RData")
 load(file = "aquavip.RData")
 ```
 

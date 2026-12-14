@@ -11,7 +11,7 @@ editor_options:
 ```{r}
 getwd()
 #Load and save
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/Seed_analysis.RData")
+save.image(file = "/Users/path/Seed/Seed_analysis.RData")
 load(file = "Seed_analysis.RData")
 
 ####### PACKAGES ########################### 
@@ -25,7 +25,7 @@ library(pairwiseAdonis); library(microbiome); library(DESeq2); library(scales)
 #########################################################
 
 #files
-kraken2_db <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/combined_bracken_seed.tsv") #bracken
+kraken2_db <- read_tsv("/Users/path/Seed/combined_bracken_seed.tsv") #bracken
 colnames(kraken2_db)
 
 anyDuplicated(kraken2_db$taxonomy_id)
@@ -39,15 +39,15 @@ colnames(kraken2_db)
 sample_cols <- setdiff(colnames(kraken2_db), c("taxonomy_id", "name", "taxonomy_lvl"))
 
 
-metadata <- read_excel("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/metadata_seed.xlsx")
+metadata <- read_excel("/Users/path/Seed/metadata_seed.xlsx")
 colnames(metadata)
 metadata <- metadata[ , !(names(metadata) %in% c("Project_description", "Other_information", "Study_reference", "temperature"))]; write.csv(metadata, "metadata.csv", row.names = FALSE)
 
 
 
-nodes_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/nodes.dmp"
-names_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/names.dmp"
-taxa_db_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/accessionTaxa.sql"
+nodes_path <- "/Users/path/Seed/nodes.dmp"
+names_path <- "/Users/path/Seed/names.dmp"
+taxa_db_path <- "/Users/path/Seed/accessionTaxa.sql"
 
 if (!file.exists(taxa_db_path)) {
   dir.create(dirname(taxa_db_path), showWarnings = FALSE, recursive = TRUE)
@@ -224,13 +224,10 @@ ggplot(depth_table, aes(x = reorder(sample, reads), y = reads)) +
        title = "Library size per sample") +
   theme_minimal()
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/bracken_results/library_sizes_barplot_bracken.png", 
+ggsave("/Users/path/Seed/downstream/bracken_results/library_sizes_barplot_bracken.png", 
        width = 8, height = 10)
 
 ```
-
-
-
 
 ## 2.1 Normalization
 
@@ -261,7 +258,6 @@ otu_table(ps_scaled) <- otu_table(otu_scaled, taxa_are_rows = TRUE)
 sample_sums(ps_scaled)
 
 ```
-
 
 #3. Taxonomy composition bar plot
 
@@ -440,7 +436,6 @@ ggsave("/Users/carolinasantos//Library/CloudStorage/OneDrive-CIIMAR/Seed/downstr
 
 ```
 
-
 Species
 
 ```{r}
@@ -535,8 +530,6 @@ ggsave("/Users/carolinasantos//Library/CloudStorage/OneDrive-CIIMAR/Seed/downstr
 
 ```
 
-
-
 # 4. Diversity Analysis
 
 ## 4.1 Alpha Diversity
@@ -572,7 +565,7 @@ alpha_df <- merge(alpha_div, metadata_df, by = "sample") %>%
     LogReads     = log10(lib_sizes[sample])
   )
 
-out_dir <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/bracken_results/"
+out_dir <- "/Users/path/Seed/downstream/bracken_results/"
 write.csv(alpha_df, paste0(out_dir, "alpha_diversity_all_indices.csv"), row.names = FALSE)
 
 # Is depth itself confounded with treatment? Report this in the methods
@@ -581,6 +574,7 @@ summary(lm(LogReads ~ experimental_conditions * time_f, data = alpha_df))
 ```
 
 models
+
 ```{r}
 library(car)
 
@@ -721,7 +715,7 @@ ggsave(paste0(out_dir, "alpha_diversity_panel.png"), alpha_panel, width = 8, hei
 ## 4.2 Beta Diversity
 
 ```{r}
-out_beta <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/bracken_results/"
+out_beta <- "/Users/path/Seed/downstream/bracken_results/"
 ps_beta  <- ps_scaled                      # relative abundance from ps_trusted
 
 # Covariates in sample_data (lib_sizes = sample_sums(ps_trusted), from the alpha chunk)
@@ -852,13 +846,12 @@ results <- ord_function_advanced(ps_beta, "PCoA", "bray", "experimental_conditio
 results$plot
 ```
 
-
 ## 4.3 Diff. Abundance Analysis
 
 ### Heatmap
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/bracken_results/"
+folder_path <- "/Users/path/Seed/downstream/bracken_results/"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1097,7 +1090,7 @@ ggsave(file.path(folder_path, "volcano_plots_faceted.png"), p_volcano, width = 1
 # 5. Functionality
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/bracken_results/functions"
+folder_path <- "/Users/path/Seed/downstream/bracken_results/functions"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1109,14 +1102,14 @@ folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/
 
 ```
 
-
 ### 5.1 RGI CARD
 
 pre-normalization plots
+
 ```{r}
 # rgi
 #rgi <- read_tsv("rgi_summary_joined.tsv")
-rgi <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/functions/rgi_gene_joined.tsv")
+rgi <- read_tsv("/Users/path/Seed/downstream/functions/rgi_gene_joined.tsv")
 rgi_summary <- rgi %>%
   filter(if_any(where(is.numeric), ~ .x > 0)) %>%
   transmute(
@@ -1298,15 +1291,13 @@ set.seed(123); print(adonis2(d ~ LogReads + diet + time_f, data = md, permutatio
 #diet p value: 0.0362
 ```
 
-
-
 Normalization
 
 ```{r}
 
 # # ------------------------
 # Normalization
-total_reads <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/functions/rgi_total_reads.tsv") %>%
+total_reads <- read_tsv("/Users/path/Seed/downstream/functions/rgi_total_reads.tsv") %>%
   mutate(Sample = str_remove(Sample, "_lane[0-9]+$"))
 
 rgi_norm <- rgi %>%
@@ -1338,7 +1329,6 @@ rgi_meta_raw <- rgi_summary %>%
   left_join(meta %>% select(Sample, experimental_conditions, tissue, time..h.), by = "Sample")
 
 ```
-
 
 post-normalization plots
 
@@ -1467,8 +1457,6 @@ ggsave("bubbleplot_drugclass_pathogen_by_time.png", plot = p_drugclass_pathogen_
 
 ```
 
-
-
 #### Venn
 
 ```{r}
@@ -1541,6 +1529,7 @@ ggsave("AMR_Heatmap.png", plot = p_heatmap, width = 8, height = 6, dpi = 300)
 ## 5.2 Humann3
 
 Data prep
+
 ```{r}
 
 genefam <- read_tsv("humann3_genefamilies_joined.tsv")
@@ -1683,7 +1672,7 @@ ps_gene <- build_ps(
 ps_path_rel <- transform_sample_counts(ps_path, function(x) x / sum(x) * 100)
 ps_gene_rel <- transform_sample_counts(ps_gene, function(x) x / sum(x) * 100)
 ```
- 
+
 #### Heatmap
 
 ```{r}
@@ -1871,7 +1860,7 @@ p_heatmap_path <- plot_sig_heatmap(all_results_path, "Pathways")
 p_heatmap_path #Pathways — significant features: 0
 ```
 
-to show significant pathways 
+to show significant pathways
 
 ```{r}
 library(forcats)
@@ -1909,7 +1898,6 @@ p_bar_gene
 p_bar_path <- plot_sig_barplot(all_results_path, "Pathways")
 p_bar_path #Pathways — significant features: 0
 ```
-
 
 # additive effect of time and experimental conditions (diet)
 
@@ -2014,14 +2002,6 @@ p_heatmap_gene <- plot_sig_heatmap(all_results_gene, "GeneFamilies")
 p_heatmap_path <- plot_sig_heatmap(all_results_path, "Pathways")
 ```
 
-
-
-
-
-
-
-
-
 #### Top n pathways Bar plot
 
 ```{r}
@@ -2071,27 +2051,3 @@ p_top_paths <- ggplot(top_path_df, aes(x = .data[[group_factor]], y = Mean_Abund
 p_top_paths
 ggsave("pathway_top.png", plot = p_top_paths, width = 8, height = 6, dpi = 300)
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

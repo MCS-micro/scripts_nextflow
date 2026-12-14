@@ -11,7 +11,7 @@ editor_options:
 ```{r}
 getwd()
 #Load and save
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/Aquavip_analysis.RData")
+save.image(file = "/Users/path/Aquavip/Aquavip_analysis.RData")
 load(file = "Aquavip_analysis.RData")
 ```
 
@@ -29,19 +29,19 @@ library(tibble); library(tidyr)
 
 ```{r}
 #files
-kraken2_db <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/kraken2_db2.tsv")
+kraken2_db <- read_tsv("/Users/path/Aquavip/kraken2_db2.tsv")
 colnames(kraken2_db)
 #replace column names with 
 colnames(kraken2_db) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db))
 #check the result: B22, B7,...
 colnames(kraken2_db)
-metadata <- read_excel("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/metadata_aquavip.xlsx")
+metadata <- read_excel("/Users/path/Aquavip/metadata_aquavip.xlsx")
 colnames(metadata)
 
 
-nodes_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/nodes.dmp"
-names_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/names.dmp"
-taxa_db_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/accessionTaxa.sql"
+nodes_path <- "/Users/path/Aquavip/nodes.dmp"
+names_path <- "/Users/path/Aquavip/names.dmp"
+taxa_db_path <- "/Users/path/Aquavip/accessionTaxa.sql"
 
 if (!file.exists(taxa_db_path)) {
   dir.create(dirname(taxa_db_path), showWarnings = FALSE, recursive = TRUE)
@@ -198,7 +198,7 @@ ggplot(depth_table, aes(x = reorder(sample, reads), y = reads)) +
        title = "Library size per sample") +
   theme_minimal()
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/library_sizes_barplot.png", 
+ggsave("/Users/path/Seed/downstream/library_sizes_barplot.png", 
        width = 8, height = 10)
 
 ```
@@ -206,7 +206,7 @@ ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstre
 ## 2.1 Taxonomy composition bar plot
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream"
+folder_path <- "/Users/path/Aquavip/downstream"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -595,7 +595,7 @@ alpha_df$tissue <- factor(alpha_df$tissue,
 
 
 write.csv(alpha_df,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/alpha_diversity_all_indices.csv",
+          "/Users/path/Aquavip/downstream/alpha_diversity_all_indices.csv",
           row.names = FALSE)
 
 ```
@@ -610,7 +610,7 @@ model_shannon <- lm(Shannon ~ experimental_conditions * time * tissue, data = al
 summary(model_shannon); 
 anova(model_shannon)
 #save: run as a chunck
-file_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/model_shannon_results.txt"
+file_path <- "/Users/path/Aquavip/downstream/model_shannon_results.txt"
 sink(file_path)
 cat("=========================================\n")
 cat("SUMMARY OF SHANNON REGRESSION MODEL\n")
@@ -632,7 +632,7 @@ shapiro_df <- data.frame(
   method = shapiroShannon$method
 )
 write.csv(shapiro_df,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/shapiro_model_Shannon.csv",
+          "/Users/path/Aquavip/downstream/shapiro_model_Shannon.csv",
           row.names = FALSE)
 # Visual check
 par(mfrow = c(2, 2))
@@ -649,7 +649,7 @@ library(car)
 levshannon <- leveneTest(Shannon ~ experimental_conditions * time * tissue, data = alpha_df); levshannon
 # p > 0.05 = variances are homogeneous across groups
 write.csv(levshannon,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/levene_model_Shannon.csv",
+          "/Users/path/Aquavip/downstream/levene_model_Shannon.csv",
           row.names = FALSE)
 
 
@@ -759,7 +759,7 @@ shannon_p <- ggplot(alpha_df, aes(x = experimental_conditions, y = Shannon, fill
 shannon_p
 
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/alpha_diversity_shannon.tiff",
+ggsave("/Users/path/Aquavip/downstream/alpha_diversity_shannon.tiff",
        width = 7, height = 5, dpi = 300)
 
 
@@ -874,7 +874,7 @@ simpson_p <- ggplot(alpha_df, aes(x = experimental_conditions, y = Simpson, fill
 simpson_p
 
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/alpha_diversity_simpson.tiff",
+ggsave("/Users/path/Aquavip/downstream/alpha_diversity_simpson.tiff",
        width = 7, height = 5, dpi = 300)
 
 
@@ -960,7 +960,7 @@ chao1_p <- ggplot(alpha_df, aes(x = experimental_conditions, y = Chao1, fill = e
 
 chao1_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/alpha_diversity_chao1.tiff",
+ggsave("/Users/path/Aquavip/downstream/alpha_diversity_chao1.tiff",
        width = 7, height = 5, dpi = 300)
 
 
@@ -1201,7 +1201,7 @@ ggsave(
 ## 3.2 Beta Diversity
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/beta_diversity"
+folder_path <- "/Users/path/Aquavip/downstream/beta_diversity"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1248,7 +1248,7 @@ permanova_full <- adonis2(
   by = "terms"     # <- this is the key change: tests each term sequentially, not just the last one
 )
 permanova_full #tissue is significant
-write.csv(permanova_full, "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/beta_diversity/permanova_results.csv",
+write.csv(permanova_full, "/Users/path/Aquavip/downstream/beta_diversity/permanova_results.csv",
           row.names = FALSE)
 #to check borderline 
 permanova_reduced <- adonis2(
@@ -1258,7 +1258,7 @@ permanova_reduced <- adonis2(
   by = "margin"
 )
 permanova_reduced
-write.csv(permanova_reduced, "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/beta_diversity/permanova_addition_results.csv",
+write.csv(permanova_reduced, "/Users/path/Aquavip/downstream/beta_diversity/permanova_addition_results.csv",
           row.names = FALSE)
 
 ```
@@ -1462,7 +1462,7 @@ results3$plot
 ### Heatmap
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/deseq2"
+folder_path <- "/Users/path/Aquavip/downstream/deseq2"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1507,7 +1507,7 @@ my_colors <- colorRampPalette(c("#28A197", "white", "#D94886"))(200)
 col_order  <- c("VHSV_24", "VHSV_72", "VHSV_120")
 col_labels <- c("24h (VHSV vs Control)", "72h (VHSV vs Control)", "120h (VHSV vs Control)")
 
-run_deseq_heatmap_per_tissue <- function(ps_full, tissue_name, folder_path = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/deseq2") {
+run_deseq_heatmap_per_tissue <- function(ps_full, tissue_name, folder_path = "/Users/path/Aquavip/downstream/deseq2") {
   
   message("\n=== Processing tissue: ", tissue_name, " ===")
   if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
@@ -1705,7 +1705,7 @@ names(results_per_tissue) <- tissues
 ### Volcano plot
 
 ```{r}
-deseq_folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/deseq2"
+deseq_folder_path <- "/Users/path/Aquavip/downstream/deseq2"
 
 padj_threshold <- 0.05
 lfc_threshold  <- 1
@@ -1791,7 +1791,7 @@ names(volcano_plots) <- tissues
 # 4. Functionality
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions"
+folder_path <- "/Users/path/Aquavip/downstream/functions"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1807,7 +1807,7 @@ folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquav
 ```{r}
 # rgi
 #rgi <- read_tsv("rgi_summary_joined.tsv")
-rgi <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions/rgi_gene_joined.tsv")
+rgi <- read_tsv("/Users/path/Aquavip/downstream/functions/rgi_gene_joined.tsv")
 rgi_summary <- rgi %>%
   filter(if_any(where(is.numeric), ~ .x > 0)) %>%
   transmute(
@@ -1838,7 +1838,7 @@ Normalization
 # # ------------------------
 # Normalization
 
-total_reads <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions/rgi_total_reads.tsv") %>%
+total_reads <- read_tsv("/Users/path/Aquavip/downstream/functions/rgi_total_reads.tsv") %>%
   mutate(Sample = str_remove(Sample, "_lane[0-9]+$"))
 
 rgi_norm <- rgi %>%
@@ -2278,7 +2278,7 @@ col_order  <- c("VHSV_24", "VHSV_72", "VHSV_120")
 col_labels <- c("24h (VHSV vs Control)", "72h (VHSV vs Control)", "120h (VHSV vs Control)")
 
 run_deseq_heatmap_per_tissue <- function(count_data, sample_meta, tissue_name,
-                                          folder_path = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions") {
+                                          folder_path = "/Users/path/Aquavip/downstream/functions") {
 
   message("\n=== Processing tissue: ", tissue_name, " ===")
   if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
@@ -2564,9 +2564,9 @@ all_results %>%
 
 ```{r}
 
-genefam <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions/humann3_genefamilies_joined.tsv")
-pathabund <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions/humann3_pathabundance_joined.tsv")
-regroup   <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions/humann3_regroup_joined.tsv") #EC numbers
+genefam <- read_tsv("/Users/path/Aquavip/downstream/functions/humann3_genefamilies_joined.tsv")
+pathabund <- read_tsv("/Users/path/Aquavip/downstream/functions/humann3_pathabundance_joined.tsv")
+regroup   <- read_tsv("/Users/path/Aquavip/downstream/functions/humann3_regroup_joined.tsv") #EC numbers
 colnames(regroup)
 
 # clean up

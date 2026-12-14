@@ -1,7 +1,7 @@
 #Settings
 ```{r}
 getwd()
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/grinnaqua.RData")
+save.image(file = "/Users/path/Grinnaqua/grinnaqua.RData")
 load(file = "grinnaqua.RData")
 ```
 

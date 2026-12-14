@@ -1,7 +1,7 @@
 #Settings
 ```{r}
 getwd()
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/ignition.RData")
+save.image(file = "/Users/path/Ignition/ignition.RData")
 load(file = "ignition.RData")
 ```
 
@@ -21,7 +21,7 @@ library(tidyr)
 ```
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Ignition/seabass"
+folder_path <- "/Users/path/Ignition/seabass"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")

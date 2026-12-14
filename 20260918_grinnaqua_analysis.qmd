@@ -11,7 +11,7 @@ editor_options:
 ```{r}
 getwd()
 #Load and save
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/grinnaqua.RData")
+save.image(file = "/Users/path/Grinnaqua/grinnaqua.RData")
 load(file = "grinnaqua.RData")
 ```
 
@@ -35,19 +35,19 @@ library(grid)
 #infection & diet
 #met = metionina aminoacid & infected = VHSV virus
 #files
-kraken2_db <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/kraken2_db2.tsv")
+kraken2_db <- read_tsv("/Users/path/Grinnaqua/kraken2_db2.tsv")
 colnames(kraken2_db)
 #replace column names with 
 colnames(kraken2_db) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db))
 #check the result: B22, B7,...
 colnames(kraken2_db)
-metadata <- read_excel("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/metadata_grinnaqua.xlsx")
+metadata <- read_excel("/Users/path/Grinnaqua/metadata_grinnaqua.xlsx")
 colnames(metadata)
 
 
-nodes_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/nodes.dmp"
-names_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/names.dmp"
-taxa_db_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/accessionTaxa.sql"
+nodes_path <- "/Users/path/Grinnaqua/nodes.dmp"
+names_path <- "/Users/path/Grinnaqua/names.dmp"
+taxa_db_path <- "/Users/path/Grinnaqua/accessionTaxa.sql"
 
 if (!file.exists(taxa_db_path)) {
   dir.create(dirname(taxa_db_path), showWarnings = FALSE, recursive = TRUE)
@@ -204,7 +204,7 @@ p_reads <- ggplot(depth_table, aes(x = reorder(sample, reads), y = reads)) +
        title = "Library size per sample") +
   theme_minimal()
 print(p_reads)
-#ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/library_sizes_barplot.png", 
+#ggsave("/Users/path/Seed/downstream/library_sizes_barplot.png", 
       # width = 8, height = 10)
 
 ```
@@ -242,7 +242,7 @@ sample_sums(ps_scaled)
 # 3. Taxonomy composition bar plot
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream"
+folder_path <- "/Users/path/Grinnaqua/downstream"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -310,7 +310,7 @@ ggplot(group_df, aes(x = experimental_conditions, y = mean_abund, fill = Phylum)
     strip.text = element_text(size = 13, face = "bold"),
     legend.key.size = unit(0.4, "cm")
   )
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/taxonomy_composition_by_condition.png",
+ggsave("/Users/path/Grinnaqua/downstream/taxonomy_composition_by_condition.png",
        width = 9, height = 6, dpi = 300)
 ```
 
@@ -389,7 +389,7 @@ ggplot(group_df, aes(x = experimental_conditions, y = mean_abund, fill = Genus))
     strip.text = element_text(size = 13, face = "bold"),
     legend.key.size = unit(0.4, "cm")
   )
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/taxonomy_composition_by_condition_genus.png",
+ggsave("/Users/path/Grinnaqua/downstream/taxonomy_composition_by_condition_genus.png",
        width = 9, height = 6, dpi = 300)
 
 #presence of virus
@@ -525,7 +525,7 @@ alpha_df$health_status <- factor(alpha_df$health_status,
                            levels = c("Infected", "Non-infected"))
 
 write.csv(alpha_df,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_all_indices.csv",
+          "/Users/path/Grinnaqua/downstream/alpha_diversity_all_indices.csv",
           row.names = FALSE)
 
 ```
@@ -610,7 +610,7 @@ shannon_baseline_p <- ggplot(baseline_df, aes(x = tissue, y = Shannon, fill = ti
 
 shannon_baseline_p
 #skin has higher diversity -> high dispersion
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_shannon_noninfected_tissue.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_shannon_noninfected_tissue.tiff",
        width = 7, height = 5, dpi = 300)
 
 #plot 2: infection vs non-infection over time (24,72,120h)
@@ -637,7 +637,7 @@ shannon_p <- ggplot(interaction_df, aes(x = health_status, y = Shannon, fill = h
 
 shannon_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_shannon.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_shannon.tiff",
        width = 7, height = 5, dpi = 300)
 
 
@@ -758,7 +758,7 @@ simpson_baseline_p <- ggplot(baseline_df, aes(x = tissue, y = Simpson, fill = ti
 
 simpson_baseline_p
 #skin has higher diversity -> high dispersion
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_simpson_noninfected_tissue.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_simpson_noninfected_tissue.tiff",
        width = 7, height = 5, dpi = 300)
 
 #plot 2: infection vs non-infection over time (24,72,120h)
@@ -785,7 +785,7 @@ simpson_p <- ggplot(interaction_df, aes(x = health_status, y = Simpson, fill = h
 
 simpson_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_simpson.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_simpson.tiff",
        width = 7, height = 5, dpi = 300)
 
 # adjusted depth plot
@@ -853,7 +853,7 @@ simpson_infection_p <- ggplot(interaction_df, aes(x = group_x, y = Simpson, fill
 
 simpson_infection_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_simpson_infection.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_simpson_infection.tiff",
        width = 8, height = 6, dpi = 300)
 
 ```
@@ -901,7 +901,7 @@ chao1_models <- alpha_df %>%
 
 chao1_models
 write.csv(chao1_models,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/chao1_interaction_models_libsize_adjusted.csv",
+          "/Users/path/Grinnaqua/downstream/chao1_interaction_models_libsize_adjusted.csv",
           row.names = FALSE)
 
 #check 
@@ -911,7 +911,7 @@ cor_summary <- tidy(chao1_libsize_cor) %>%
   relocate(test)
 
 write.csv(cor_summary,
-          "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/chao1_libsize_correlation.csv",
+          "/Users/path/Grinnaqua/downstream/chao1_libsize_correlation.csv",
           row.names = FALSE)
 
 ```
@@ -937,7 +937,7 @@ chao1_baseline_p <- ggplot(baseline_df, aes(x = tissue, y = Chao1, fill = tissue
 
 chao1_baseline_p
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_Chao1_noninfected_tissue.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_Chao1_noninfected_tissue.tiff",
        width = 7, height = 5, dpi = 300)
 
 #plot 2: infection vs non-infection over time (24,72,120h)
@@ -1005,7 +1005,7 @@ chao1_infection_p <- ggplot(interaction_df, aes(x = group_x, y = Chao1, fill = h
   expand_limits(y = 0)  # room for brackets above data
 
 chao1_infection_p
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_chao1_infection.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_chao1_infection.tiff",
        width = 8, height = 6, dpi = 300)
 
 ```
@@ -1070,7 +1070,7 @@ tissue_panel <- ggplot(alpha_df_long, aes(x = tissue, y = value, fill = tissue))
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.2)))
 
 tissue_panel
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/alpha_diversity_tissue.tiff",
+ggsave("/Users/path/Grinnaqua/downstream/alpha_diversity_tissue.tiff",
        width = 8, height = 6, dpi = 300)
 ```
 
@@ -1079,7 +1079,7 @@ ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/dow
 ## 4.2 Beta Diversity
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/beta_diversity"
+folder_path <- "/Users/path/Aquavip/downstream/beta_diversity"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1096,7 +1096,7 @@ ps_beta <- ps_scaled
 
 ```{r}
 # Set base export directory
-out_dir <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/beta_diversity/"
+out_dir <- "/Users/path/Grinnaqua/downstream/beta_diversity/"
 
 # Convert metadata factors
 metadata <- data.frame(sample_data(ps_beta))
@@ -1400,7 +1400,7 @@ results_skin$plot
 ### Heatmap
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/deseq2"
+folder_path <- "/Users/path/Grinnaqua/downstream/deseq2"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1423,7 +1423,7 @@ my_colors    <- colorRampPalette(c("#28A197", "white", "#D94886"))(200)
 generate_tissue_heatmaps_ref0h <- function(ps_full, tissue_name, 
                                            timepoints = c("24", "72", "120"),
                                            ref_timepoint = "0",
-                                           folder_path = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/deseq2") {
+                                           folder_path = "/Users/path/Grinnaqua/downstream/deseq2") {
   
   message("\n================ Processing Tissue: ", tissue_name, " ================")
   if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
@@ -1616,7 +1616,7 @@ names(all_tissue_heatmaps) <- tissues
 ### Volcano plot
 
 ```{r}
-deseq_folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Grinnaqua/downstream/deseq2"
+deseq_folder_path <- "/Users/path/Grinnaqua/downstream/deseq2"
 
 make_volcano_for_tissue <- function(ps_full, tissue_name, 
                                    timepoints = c("24", "72", "120"),

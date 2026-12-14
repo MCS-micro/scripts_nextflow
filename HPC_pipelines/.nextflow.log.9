@@ -1,4 +1,4 @@
-Jun-22 16:24:05.712 [main] DEBUG nextflow.cli.Launcher - $> nextflow run nf-core/taxprofiler -r 1.2.6 -c /projects/F202415445PEXF1/taxprofiler_nf.config -profile singularity,host_removal -resume --input /projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv --databases /projects/F202415445PEXF1/bd/databases.csv --outdir /projects/F202415445PEXF1/analise/seed_results --perform_shortread_qc --perform_shortread_hostremoval --hostremoval_reference /projects/F202415445PEXF1/genomes/GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz --perform_runmerging --save_analysis_ready_reads
+Jun-22 16:24:05.712 [main] DEBUG nextflow.cli.Launcher - $> nextflow run nf-core/taxprofiler -r 1.2.6 -c /projects/number/taxprofiler_nf.config -profile singularity,host_removal -resume --input /projects/number/dados/seed_rita/samplelist_seed_final.csv --databases /projects/number/bd/databases.csv --outdir /projects/number/analise/seed_results --perform_shortread_qc --perform_shortread_hostremoval --hostremoval_reference /projects/number/genomes/GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz --perform_runmerging --save_analysis_ready_reads
 Jun-22 16:24:05.889 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 25.10.2
 Jun-22 16:24:06.020 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home/mcsantos/.nextflow/plugins; core-plugins: nf-amazon@3.4.2,nf-azure@1.20.2,nf-cloudcache@0.5.0,nf-codecommit@0.5.0,nf-console@1.3.0,nf-google@1.23.3,nf-k8s@1.2.2,nf-tower@1.17.3,nf-wave@1.16.1
 Jun-22 16:24:06.080 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
@@ -10,9 +10,9 @@ Jun-22 16:24:06.863 [main] DEBUG nextflow.scm.AssetManager - Git config: /home/m
 Jun-22 16:24:06.893 [main] DEBUG nextflow.scm.RepositoryFactory - Found Git repository result: [RepositoryFactory]
 Jun-22 16:24:06.915 [main] DEBUG nextflow.scm.AssetManager - Git config: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/.git/config; branch: master; remote: origin; url: https://github.com/nf-core/taxprofiler.git
 Jun-22 16:24:07.534 [main] DEBUG nextflow.config.ConfigBuilder - Found config base: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/nextflow.config
-Jun-22 16:24:07.537 [main] DEBUG nextflow.config.ConfigBuilder - User config file: /projects/F202415445PEXF1/taxprofiler_nf.config
+Jun-22 16:24:07.537 [main] DEBUG nextflow.config.ConfigBuilder - User config file: /projects/number/taxprofiler_nf.config
 Jun-22 16:24:07.538 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/nextflow.config
-Jun-22 16:24:07.540 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /projects/F202415445PEXF1/taxprofiler_nf.config
+Jun-22 16:24:07.540 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /projects/number/taxprofiler_nf.config
 Jun-22 16:24:07.553 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `singularity,host_removal`
 Jun-22 16:24:08.410 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `singularity,host_removal`
 Jun-22 16:24:08.469 [main] DEBUG nextflow.config.ConfigBuilder - Available config profiles: [apptainer, test_minimal, test_malt, metaval, wave, docker, test_fastp, test_motus, arm64, charliecloud, conda, singularity, test_prinseqplusplus, test_nopreprocessing, test_noprofiling, podman, emulate_amd64, debug, test, gpu, host_removal, shifter, test_krakenuniq, test_alternativepreprocessing, mamba, test_falco, test_bbduk, test_full]
@@ -41,7 +41,7 @@ Jun-22 16:24:08.954 [main] DEBUG nextflow.cli.CmdRun -
   Encoding: UTF-8 (UTF-8)
   Process: 3029139@cnx044.deucalion.macc.fccn.pt [10.2.1.44]
   CPUs: 128 - Mem: 7.6 GB (6.9 GB) - Swap: 0 (0)
-Jun-22 16:24:09.009 [main] DEBUG nextflow.Session - Work-dir: /projects/F202415445PEXF1/work [lustre]
+Jun-22 16:24:09.009 [main] DEBUG nextflow.Session - Work-dir: /projects/number/work [lustre]
 Jun-22 16:24:09.012 [main] DEBUG nextflow.Session - Script base path does not exist or is not a directory: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/bin
 Jun-22 16:24:09.020 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[]
 Jun-22 16:24:09.059 [main] DEBUG nextflow.Session - Observer factory (v2): LinObserverFactory
@@ -50,7 +50,7 @@ Jun-22 16:24:09.072 [main] DEBUG nextflow.Session - Observer factory (v2): Valid
 Jun-22 16:24:09.151 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
 Jun-22 16:24:09.159 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 129; maxThreads: 1000
 Jun-22 16:24:09.431 [main] DEBUG nextflow.Session - Session start
-Jun-22 16:24:09.439 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow started -- trace file: /projects/F202415445PEXF1/analise/seed_results/pipeline_info/execution_trace_2026-06-22_16-24-07.txt
+Jun-22 16:24:09.439 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow started -- trace file: /projects/number/analise/seed_results/pipeline_info/execution_trace_2026-06-22_16-24-07.txt
 Jun-22 16:24:09.556 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
 Jun-22 16:24:10.275 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
 Jun-22 16:24:10.384 [main] DEBUG n.validation.config.ValidationConfig - Set `validation.monochromeLogs` to false
@@ -78,16 +78,16 @@ Jun-22 16:24:16.264 [main] INFO  nextflow.Nextflow -
 -[2m----------------------------------------------------[0m-
 
 Jun-22 16:24:16.580 [main] INFO  nextflow.Nextflow - [1mInput/output options[0m
-  [0;34minput                        : [0;32m/projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv[0m
-  [0;34mdatabases                    : [0;32m/projects/F202415445PEXF1/bd/databases.csv[0m
-  [0;34moutdir                       : [0;32m/projects/F202415445PEXF1/analise/seed_results[0m
+  [0;34minput                        : [0;32m/projects/number/dados/seed_rita/samplelist_seed_final.csv[0m
+  [0;34mdatabases                    : [0;32m/projects/number/bd/databases.csv[0m
+  [0;34moutdir                       : [0;32m/projects/number/analise/seed_results[0m
 
 [1mPreprocessing short-read QC options[0m
   [0;34mperform_shortread_qc         : [0;32mtrue[0m
 
 [1mPreprocessing host removal options[0m
   [0;34mperform_shortread_hostremoval: [0;32mtrue[0m
-  [0;34mhostremoval_reference        : [0;32m/projects/F202415445PEXF1/genomes/GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz[0m
+  [0;34mhostremoval_reference        : [0;32m/projects/number/genomes/GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz[0m
 
 [1mPreprocessing run merging options[0m
   [0;34mperform_runmerging           : [0;32mtrue[0m
@@ -99,12 +99,12 @@ Jun-22 16:24:16.580 [main] INFO  nextflow.Nextflow - [1mInput/output options[0
   [0;34mrevision                     : [0;32m1.2.6[0m
   [0;34mrunName                      : [0;32mconfident_leibniz[0m
   [0;34mcontainerEngine              : [0;32msingularity[0m
-  [0;34mlaunchDir                    : [0;32m/projects/F202415445PEXF1[0m
-  [0;34mworkDir                      : [0;32m/projects/F202415445PEXF1/work[0m
+  [0;34mlaunchDir                    : [0;32m/projects/number[0m
+  [0;34mworkDir                      : [0;32m/projects/number/work[0m
   [0;34mprojectDir                   : [0;32m/home/mcsantos/.nextflow/assets/nf-core/taxprofiler[0m
   [0;34muserName                     : [0;32mmcsantos[0m
   [0;34mprofile                      : [0;32msingularity,host_removal[0m
-  [0;34mconfigFiles                  : [0;32m/home/mcsantos/.nextflow/assets/nf-core/taxprofiler/nextflow.config, /projects/F202415445PEXF1/taxprofiler_nf.config[0m
+  [0;34mconfigFiles                  : [0;32m/home/mcsantos/.nextflow/assets/nf-core/taxprofiler/nextflow.config, /projects/number/taxprofiler_nf.config[0m
 
 !! Only displaying parameters that differ from the pipeline defaults !!
 -[2m----------------------------------------------------[0m-
@@ -119,10 +119,10 @@ Jun-22 16:24:16.581 [main] INFO  nextflow.Nextflow -
     https://github.com/nf-core/taxprofiler/blob/master/CITATIONS.md
 
 Jun-22 16:24:16.651 [main] DEBUG n.v.parameters.ParameterValidator - Starting parameters validation
-Jun-22 16:24:17.287 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /projects/F202415445PEXF1/bd/databases.csv
-Jun-22 16:24:17.549 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file '/projects/F202415445PEXF1/bd/databases.csv' passed!
-Jun-22 16:24:17.552 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv
-Jun-22 16:24:17.636 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file '/projects/F202415445PEXF1/dados/seed_rita/samplelist_seed_final.csv' passed!
+Jun-22 16:24:17.287 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /projects/number/bd/databases.csv
+Jun-22 16:24:17.549 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file '/projects/number/bd/databases.csv' passed!
+Jun-22 16:24:17.552 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /projects/number/dados/seed_rita/samplelist_seed_final.csv
+Jun-22 16:24:17.636 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file '/projects/number/dados/seed_rita/samplelist_seed_final.csv' passed!
 Jun-22 16:24:17.690 [main] WARN  n.v.logging.ValidationLogger - The following invalid input values have been detected:
 
 * --save_analysis_ready_reads: true
@@ -284,13 +284,13 @@ Jun-22 16:24:18.582 [Actor Thread 121] DEBUG nextflow.sort.BigSort - Sort comple
 Jun-22 16:24:18.583 [Actor Thread 122] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 1; slices: 1; internal sort time: 0.001 s; external sort time: 0.013 s; total time: 0.014 s
 Jun-22 16:24:18.584 [Actor Thread 121] DEBUG nextflow.file.FileCollector - >> temp file exists? false
 Jun-22 16:24:18.584 [Actor Thread 122] DEBUG nextflow.file.FileCollector - >> temp file exists? false
-Jun-22 16:24:18.584 [Actor Thread 123] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b41b403e81883126c3227fc45840015538e8e2212f13abc9ae84e4b98891d51c/data; path=/projects/F202415445PEXF1/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-b4-b41b403e81883126c3227fc45840015538e8e2212f13abc9ae84e4b98891d51c-data.img
-Jun-22 16:24:18.584 [Actor Thread 129] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://depot.galaxyproject.org/singularity/fastqc:0.12.1--hdfd78af_0; path=/projects/F202415445PEXF1/singularity_cache/depot.galaxyproject.org-singularity-fastqc-0.12.1--hdfd78af_0.img
-Jun-22 16:24:18.584 [Actor Thread 116] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/88/889a182b8066804f4799f3808a5813ad601381a8a0e3baa4ab8d73e739b97001/data; path=/projects/F202415445PEXF1/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-88-889a182b8066804f4799f3808a5813ad601381a8a0e3baa4ab8d73e739b97001-data.img
-Jun-22 16:24:18.585 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/F202415445PEXF1/work/collect-file/55d5a5769c2eed6d577e60a6fa1aec0e
-Jun-22 16:24:18.585 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/F202415445PEXF1/work/collect-file/a83a68656c4d5e3f4273b1eba0a27e99
-Jun-22 16:24:18.592 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/F202415445PEXF1/work/collect-file/55d5a5769c2eed6d577e60a6fa1aec0e
-Jun-22 16:24:18.592 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/F202415445PEXF1/work/collect-file/a83a68656c4d5e3f4273b1eba0a27e99
+Jun-22 16:24:18.584 [Actor Thread 123] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b41b403e81883126c3227fc45840015538e8e2212f13abc9ae84e4b98891d51c/data; path=/projects/number/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-b4-b41b403e81883126c3227fc45840015538e8e2212f13abc9ae84e4b98891d51c-data.img
+Jun-22 16:24:18.584 [Actor Thread 129] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://depot.galaxyproject.org/singularity/fastqc:0.12.1--hdfd78af_0; path=/projects/number/singularity_cache/depot.galaxyproject.org-singularity-fastqc-0.12.1--hdfd78af_0.img
+Jun-22 16:24:18.584 [Actor Thread 116] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/88/889a182b8066804f4799f3808a5813ad601381a8a0e3baa4ab8d73e739b97001/data; path=/projects/number/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-88-889a182b8066804f4799f3808a5813ad601381a8a0e3baa4ab8d73e739b97001-data.img
+Jun-22 16:24:18.585 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/number/work/collect-file/55d5a5769c2eed6d577e60a6fa1aec0e
+Jun-22 16:24:18.585 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/number/work/collect-file/a83a68656c4d5e3f4273b1eba0a27e99
+Jun-22 16:24:18.592 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/number/work/collect-file/55d5a5769c2eed6d577e60a6fa1aec0e
+Jun-22 16:24:18.592 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/number/work/collect-file/a83a68656c4d5e3f4273b1eba0a27e99
 Jun-22 16:24:18.603 [Actor Thread 122] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-17526220471559483169
 Jun-22 16:24:18.603 [Actor Thread 121] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-14406351883895261363
 Jun-22 16:24:18.651 [Actor Thread 118] INFO  nextflow.processor.TaskProcessor - [e2/78281a] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD (GCF_013265735.2_USDA_OmykA_1.1_genomic.fna.gz)
@@ -420,7 +420,7 @@ Jun-22 16:24:18.895 [Actor Thread 92] INFO  nextflow.processor.TaskProcessor - [
 Jun-22 16:24:18.896 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<2:1>
 Jun-22 16:24:18.896 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<3:1>
 Jun-22 16:24:18.897 [Actor Thread 75] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
-Jun-22 16:24:18.897 [Actor Thread 80] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://depot.galaxyproject.org/singularity/samtools:1.22.1--h96c455f_0; path=/projects/F202415445PEXF1/singularity_cache/depot.galaxyproject.org-singularity-samtools-1.22.1--h96c455f_0.img
+Jun-22 16:24:18.897 [Actor Thread 80] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://depot.galaxyproject.org/singularity/samtools:1.22.1--h96c455f_0; path=/projects/number/singularity_cache/depot.galaxyproject.org-singularity-samtools-1.22.1--h96c455f_0.img
 Jun-22 16:24:18.898 [Actor Thread 118] INFO  nextflow.processor.TaskProcessor - [81/4135aa] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED (B2)
 Jun-22 16:24:18.899 [Actor Thread 83] INFO  nextflow.processor.TaskProcessor - [c9/f89f52] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A8)
 Jun-22 16:24:18.899 [Actor Thread 101] INFO  nextflow.processor.TaskProcessor - [1d/a14a5e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN (A13)
@@ -617,20 +617,20 @@ Jun-22 16:24:19.067 [Actor Thread 86] INFO  nextflow.processor.TaskProcessor - [
 Jun-22 16:24:19.069 [Actor Thread 115] INFO  nextflow.processor.TaskProcessor - [9a/8ce07e] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B2)
 Jun-22 16:24:19.072 [Actor Thread 101] INFO  nextflow.processor.TaskProcessor - [29/1ac1bc] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B23)
 Jun-22 16:24:19.081 [Actor Thread 84] INFO  nextflow.processor.TaskProcessor - [ef/f7cd81] Cached process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (A10)
-Jun-22 16:24:19.220 [Task submitter] DEBUG nextflow.executor.GridTaskHandler - [SLURM] submitted process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15) > jobId: 1686962; workDir: /projects/F202415445PEXF1/work/c0/9f77cf1dc4aa81a5b33f63b0a0a3c1
+Jun-22 16:24:19.220 [Task submitter] DEBUG nextflow.executor.GridTaskHandler - [SLURM] submitted process NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15) > jobId: 1686962; workDir: /projects/number/work/c0/9f77cf1dc4aa81a5b33f63b0a0a3c1
 Jun-22 16:24:19.220 [Task submitter] INFO  nextflow.Session - [c0/9f77cf] Submitted process > NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15)
-Jun-22 16:27:03.092 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[jobId: 1686962; id: 136; name: NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15); status: COMPLETED; exit: 0; error: -; workDir: /projects/F202415445PEXF1/work/c0/9f77cf1dc4aa81a5b33f63b0a0a3c1 started: 1782141863083; exited: 2026-06-22T15:26:58Z; ]
+Jun-22 16:27:03.092 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[jobId: 1686962; id: 136; name: NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS (B15); status: COMPLETED; exit: 0; error: -; workDir: /projects/number/work/c0/9f77cf1dc4aa81a5b33f63b0a0a3c1 started: 1782141863083; exited: 2026-06-22T15:26:58Z; ]
 Jun-22 16:27:03.093 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=384; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
 Jun-22 16:27:03.113 [Actor Thread 101] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 8; slices: 1; internal sort time: 0.002 s; external sort time: 0.001 s; total time: 0.003 s
 Jun-22 16:27:03.113 [Actor Thread 101] DEBUG nextflow.file.FileCollector - >> temp file exists? false
-Jun-22 16:27:03.114 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/F202415445PEXF1/work/collect-file/6103c47d690314c4ffaf08e7ec6edfaf
-Jun-22 16:27:03.118 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/F202415445PEXF1/work/collect-file/6103c47d690314c4ffaf08e7ec6edfaf
+Jun-22 16:27:03.114 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Missed collect-file cache -- cause: java.nio.file.NoSuchFileException: /projects/number/work/collect-file/6103c47d690314c4ffaf08e7ec6edfaf
+Jun-22 16:27:03.118 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /projects/number/work/collect-file/6103c47d690314c4ffaf08e7ec6edfaf
 Jun-22 16:27:03.119 [Actor Thread 101] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-17119289809453885501
-Jun-22 16:27:03.154 [Actor Thread 101] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8c/8c6c120d559d7ee04c7442b61ad7cf5a9e8970be5feefb37d68eeaa60c1034eb/data; path=/projects/F202415445PEXF1/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-8c-8c6c120d559d7ee04c7442b61ad7cf5a9e8970be5feefb37d68eeaa60c1034eb-data.img
+Jun-22 16:27:03.154 [Actor Thread 101] DEBUG nextflow.container.SingularityCache - Singularity found local store for image=https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8c/8c6c120d559d7ee04c7442b61ad7cf5a9e8970be5feefb37d68eeaa60c1034eb/data; path=/projects/number/singularity_cache/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-8c-8c6c120d559d7ee04c7442b61ad7cf5a9e8970be5feefb37d68eeaa60c1034eb-data.img
 Jun-22 16:27:03.161 [Actor Thread 93] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home/mcsantos/.nextflow/assets/nf-core/taxprofiler/assets/multiqc_config.yml
-Jun-22 16:27:03.296 [Task submitter] DEBUG nextflow.executor.GridTaskHandler - [SLURM] submitted process NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC > jobId: 1686973; workDir: /projects/F202415445PEXF1/work/f2/70b51f2428f314b71f0dccee11f1c0
+Jun-22 16:27:03.296 [Task submitter] DEBUG nextflow.executor.GridTaskHandler - [SLURM] submitted process NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC > jobId: 1686973; workDir: /projects/number/work/f2/70b51f2428f314b71f0dccee11f1c0
 Jun-22 16:27:03.296 [Task submitter] INFO  nextflow.Session - [f2/70b51f] Submitted process > NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC
-Jun-22 16:28:08.090 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[jobId: 1686973; id: 140; name: NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC; status: COMPLETED; exit: 0; error: -; workDir: /projects/F202415445PEXF1/work/f2/70b51f2428f314b71f0dccee11f1c0 started: 1782142028087; exited: 2026-06-22T15:28:04Z; ]
+Jun-22 16:28:08.090 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[jobId: 1686973; id: 140; name: NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC; status: COMPLETED; exit: 0; error: -; workDir: /projects/number/work/f2/70b51f2428f314b71f0dccee11f1c0 started: 1782142028087; exited: 2026-06-22T15:28:04Z; ]
 Jun-22 16:28:08.322 [main] DEBUG nextflow.Session - Session await > all processes finished
 Jun-22 16:28:13.088 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: slurm) - terminating tasks monitor poll loop
 Jun-22 16:28:13.089 [main] DEBUG nextflow.Session - Session await > all barriers passed

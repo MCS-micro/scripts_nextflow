@@ -5,7 +5,7 @@
 ```{r}
 getwd()
 #Load and save
-save.image(file = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/Seed_analysis.RData")
+save.image(file = "/Users/path/Seed/Seed_analysis.RData")
 load(file = "Seed_analysis.RData")
 
 ####### PACKAGES ########################### 
@@ -19,21 +19,21 @@ library(pairwiseAdonis); library(microbiome); library(DESeq2); library(scales)
 #########################################################
 
 #files
-kraken2_db <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/kraken2_db2.tsv")
+kraken2_db <- read_tsv("/Users/path/Seed/kraken2_db2.tsv")
 colnames(kraken2_db)
 #replace column names with 
 colnames(kraken2_db) <- gsub("_db2\\.kraken2\\.kraken2\\.report", "", colnames(kraken2_db))
 #check the result: B22, B7,...
 colnames(kraken2_db)
-metadata <- read_excel("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/metadata_seed.xlsx")
+metadata <- read_excel("/Users/path/Seed/metadata_seed.xlsx")
 colnames(metadata)
 metadata <- metadata[ , !(names(metadata) %in% c("Project_description", "Other_information", "Study_reference", "temperature"))]; write.csv(metadata, "metadata.csv", row.names = FALSE)
 
 
 
-nodes_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/nodes.dmp"
-names_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/names.dmp"
-taxa_db_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/accessionTaxa.sql"
+nodes_path <- "/Users/path/Seed/nodes.dmp"
+names_path <- "/Users/path/Seed/names.dmp"
+taxa_db_path <- "/Users/path/Seed/accessionTaxa.sql"
 
 if (!file.exists(taxa_db_path)) {
   dir.create(dirname(taxa_db_path), showWarnings = FALSE, recursive = TRUE)
@@ -221,7 +221,7 @@ ggplot(depth_table, aes(x = reorder(sample, reads), y = reads)) +
        title = "Library size per sample") +
   theme_minimal()
 
-ggsave("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/library_sizes_barplot.png", 
+ggsave("/Users/path/Seed/downstream/library_sizes_barplot.png", 
        width = 8, height = 10)
 
 ```
@@ -561,7 +561,7 @@ alpha_df <- merge(alpha_div, metadata_df, by = "sample") %>%
     LogReads     = log10(lib_sizes[sample])
   )
 
-out_dir <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/"
+out_dir <- "/Users/path/Seed/downstream/"
 write.csv(alpha_df, paste0(out_dir, "alpha_diversity_all_indices.csv"), row.names = FALSE)
 
 # Is depth itself confounded with treatment? Report this in the methods
@@ -709,7 +709,7 @@ ggsave(paste0(out_dir, "alpha_diversity_panel.png"), alpha_panel, width = 8, hei
 ## 4.2 Beta Diversity
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/beta_diversity"
+folder_path <- "/Users/path/Seed/downstream/beta_diversity"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -724,7 +724,7 @@ ps_beta <- ps_scaled
 ##### Data prep and PERMANOVA
 
 ```{r}
-out_beta <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/"
+out_beta <- "/Users/path/Seed/downstream/"
 ps_beta  <- ps_scaled                      
 
 # Covariates in sample_data (lib_sizes = sample_sums(ps_trusted), from the alpha chunk)
@@ -864,7 +864,7 @@ results$plot
 ### Heatmap
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/deseq2"
+folder_path <- "/Users/path/Seed/downstream/deseq2"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1103,7 +1103,7 @@ ggsave(file.path(folder_path, "volcano_plots_faceted.png"), p_volcano, width = 1
 # 5. Functionality
 
 ```{r}
-folder_path <- "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/functions"
+folder_path <- "/Users/path/Seed/downstream/functions"
   if (!dir.exists(folder_path)) {
     dir.create(folder_path)
     cat("Folder created successfully!\n")
@@ -1121,7 +1121,7 @@ pre-normalization plots
 ```{r}
 # rgi
 #rgi <- read_tsv("rgi_summary_joined.tsv")
-rgi <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/functions/rgi_gene_joined.tsv")
+rgi <- read_tsv("/Users/path/Seed/downstream/functions/rgi_gene_joined.tsv")
 rgi_summary <- rgi %>%
   filter(if_any(where(is.numeric), ~ .x > 0)) %>%
   transmute(
@@ -1269,7 +1269,7 @@ Normalization
 
 # # ------------------------
 # Normalization
-total_reads <- read_tsv("/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Seed/downstream/functions/rgi_total_reads.tsv") %>%
+total_reads <- read_tsv("/Users/path/Seed/downstream/functions/rgi_total_reads.tsv") %>%
   mutate(Sample = str_remove(Sample, "_lane[0-9]+$"))
 
 rgi_norm <- rgi %>%
@@ -1510,7 +1510,7 @@ col_order  <- c("VHSV_24", "VHSV_72", "VHSV_120")
 col_labels <- c("24h (VHSV vs Control)", "72h (VHSV vs Control)", "120h (VHSV vs Control)")
 
 run_deseq_heatmap_per_tissue <- function(count_data, sample_meta, tissue_name,
-                                          folder_path = "/Users/carolinasantos/Library/CloudStorage/OneDrive-CIIMAR/Aquavip/downstream/functions") {
+                                          folder_path = "/Users/path/Aquavip/downstream/functions") {
 
   message("\n=== Processing tissue: ", tissue_name, " ===")
   if (!dir.exists(folder_path)) dir.create(folder_path, recursive = TRUE)
