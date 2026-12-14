@@ -1,0 +1,3 @@
+#launch command; rename script according to species
+sed -i -e 's|^#\$ -o logs/$|#$ -o logs/$JOB_NAME.o$JOB_ID.$TASK_ID|' \        -e '/^#\$ -e logs\/$/d' sra_trout_array.qsub
+qsub -t 1-$N -tc 6 sra_trout_array.qsub
