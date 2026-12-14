@@ -1,0 +1,61 @@
+#!/bin/bash
+#$ -pe smp 4
+#$ -N sra_sparus
+#$ -cwd
+#$ -l h=(compute-0-0|compute-0-1)
+#$ -j y
+#$ -S /bin/bash
+#$ -o logs/
+#$ -e logs/
+
+START_TIME=$SECONDS
+
+SIF_IMAGE="sra-tools.sif"
+WORKDIR="$(pwd)"
+CLEAN_LIST="sparus_runs.clean.txt"
+OUTDIR="fastq_sparus"
+FAILED="failed_runs_sparus.txt"
+THREADS="${NSLOTS:-4}"
+
+[ -f "$SIF_IMAGE" ] || { echo "ERROR: $SIF_IMAGE not found" >&2; exit 1; }
+
+run=$(sed -n "${SGE_TASK_ID}p" "$CLEAN_LIST")
+[ -n "$run" ] || { echo "ERROR: no run for task $SGE_TASK_ID" >&2; exit 1; }
+
+TASKDIR="${WORKDIR}/work_${run}"
+TMPDIR_FQ="${TASKDIR}/tmp"
+mkdir -p "$OUTDIR" "$TMPDIR_FQ"
+
+srun_sif() {
+    singularity exec --bind "${WORKDIR}:${WORKDIR}" --pwd "${TASKDIR}" "$SIF_IMAGE" "$@"
+}
+
+if ls "$OUTDIR"/${run}_*.fastq.gz "$OUTDIR"/${run}.fastq.gz &>/dev/null; then
+    echo "Already done: $run"; rm -rf "$TASKDIR"; exit 0
+fi
+
+echo "=== $run: prefetch ==="
+srun_sif prefetch "$run" -O "$TASKDIR" --max-size 50G \
+    || { echo "$run prefetch" >> "$FAILED"; rm -rf "$TASKDIR"; exit 1; }
+
+echo "=== $run: fasterq-dump ==="
+srun_sif fasterq-dump "${TASKDIR}/${run}/${run}.sra" --threads "$THREADS" \
+    --temp "$TMPDIR_FQ" --outdir "${WORKDIR}/${OUTDIR}" --split-3 \
+    || { echo "$run fasterq-dump" >> "$FAILED"; rm -rf "$TASKDIR"; exit 1; }
+
+echo "=== $run: compress ==="
+if command -v pigz &> /dev/null; then
+    pigz -f -p "$THREADS" "$OUTDIR"/${run}_*.fastq "$OUTDIR"/${run}.fastq 2>/dev/null
+else
+    gzip -f "$OUTDIR"/${run}_*.fastq "$OUTDIR"/${run}.fastq 2>/dev/null
+fi
+
+rm -rf "$TASKDIR"
+DURATION=$((SECONDS - START_TIME))
+echo "Done $run. Elapsed: $((DURATION/60))m $((DURATION%60))s"
+
+#change number of required slots
+sed -i -e '/^#\$ -l h=/d' \
+       -e 's/^#\$ -pe smp 4/#$ -pe smp 2/' \
+       -e 's/THREADS="${NSLOTS:-4}"/THREADS="${NSLOTS:-2}"/' sra_sparus_array.qsub
+head -12 sra_sparus_array.qsub     
